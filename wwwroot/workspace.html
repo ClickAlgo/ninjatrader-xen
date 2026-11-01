@@ -17,7 +17,7 @@
                 document.documentElement.dataset.theme = "light";
         })();
     </script>
-    <link rel="stylesheet" href="/css/site.css?v=1.0.84">
+    <link rel="stylesheet" href="/css/site.css?v=1.0.85">
 </head>
 <body class="workspace-body">
     <header class="workspace-header">
@@ -97,7 +97,7 @@
                     <span>Model Settings</span>
                 </button>
             </div>
-            <div class="workspace-build-version">Build v1.5.1-beta</div>
+            <div class="workspace-build-version">Build v1.6.0-beta</div>
         </aside>
 
         <section class="chat-panel">
@@ -106,7 +106,6 @@
                     <p class="eyebrow">ACTIVE WORKSPACE</p>
                     <h1 id="taskTitle">Build Strategy</h1>
                     <span id="projectTitle" class="project-title">Unsaved project</span>
-                    <p id="projectSizeWarning" class="project-size-warning" role="status" hidden></p>
                 </div>
                 <label class="model-field">
                     <span class="model-field-label">
@@ -140,6 +139,8 @@
                     </div>
                 </article>
             </div>
+
+            <p id="projectSizeWarning" class="project-size-warning" role="status" hidden></p>
 
             <section id="activeBuildPlanPanel" class="active-build-plan" hidden></section>
 
@@ -525,6 +526,6 @@
         </section>
     </div>
 
-    <script src="/js/workspace.js?v=1.1.59"></script>
+    <script src="/js/workspace.js?v=1.1.60"></script>
 </body>
 </html>

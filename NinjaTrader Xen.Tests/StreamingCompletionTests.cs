@@ -118,6 +118,49 @@ public sealed class StreamingCompletionTests
         AssertTerminal(Assert.Single(events), null!, false, 12, 34);
     }
 
+    [Theory]
+    [InlineData("openai", 32000, 32000)]
+    [InlineData("claude", 32000, 32000)]
+    [InlineData("deepseek", 32000, 32000)]
+    [InlineData("moonshot", 32000, 32000)]
+    [InlineData("openai", 100000, 32000)]
+    [InlineData("claude", 4000, 4000)]
+    [InlineData("deepseek", 4000, 4000)]
+    [InlineData("moonshot", 4000, 4000)]
+    public async Task ProviderPayload_RespectsApplicationAndCreditLimits(string provider, int requested, int expected)
+    {
+        await AssertProviderLimit(provider, requested, expected, new ConfigurationBuilder().Build());
+    }
+
+    [Theory]
+    [InlineData("openai")]
+    [InlineData("claude")]
+    [InlineData("deepseek")]
+    [InlineData("moonshot")]
+    public async Task ProviderPayload_RespectsLowerModelLimit(string provider)
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["AI:Models:test:MaximumOutputTokens"] = "12000"
+        }).Build();
+        await AssertProviderLimit(provider, 32000, 12000, config);
+    }
+
+    private static async Task AssertProviderLimit(string provider, int requested, int expected, IConfiguration config)
+    {
+        var factory = new StubFactory("data: [DONE]\n");
+        IAiStreamingProvider client = provider switch
+        {
+            "openai" => new OpenAiStreamingClient(factory, config),
+            "claude" => new ClaudeStreamingClient(factory, config),
+            "deepseek" => new DeepSeekStreamingClient(factory, config),
+            _ => new MoonshotStreamingClient(factory, config)
+        };
+        await foreach (var item in client.StreamAsync("test", "system", [], "repair source", null, requested, default)) { }
+        using var payload = JsonDocument.Parse(factory.LastRequestBody!);
+        Assert.Equal(expected, payload.RootElement.GetProperty(provider == "openai" ? "max_output_tokens" : "max_tokens").GetInt32());
+    }
+
     private static void AssertTerminal(AiStreamEvent item, string reason,
         bool incomplete, int input, int output)
     {

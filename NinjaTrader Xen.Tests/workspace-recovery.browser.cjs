@@ -40,6 +40,7 @@ const fs = require('node:fs');
             const request = route.request();
             const url = new URL(request.url());
             const json = body => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+            if (url.pathname === '/api/chat/limits') return json({ maximumResponseTokens: 32000, rewriteCharactersPerToken: 2.5, rewriteGrowthFactor: 1.25, rewriteOverheadTokens: 1000, rewriteWarningFraction: 0.85 });
             if (url.pathname === '/api/account/summary') return json({ balanceGbp: 20, subscriberId: 1 });
             if (url.pathname === '/api/projects/' + id) return json(project);
             if (url.pathname === '/api/projects/' + id + '/revisions' && request.method() === 'GET') {

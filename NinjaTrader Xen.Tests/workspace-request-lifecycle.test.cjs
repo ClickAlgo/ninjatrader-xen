@@ -96,7 +96,7 @@ test('reopening projects synchronizes generation without rewriting the saved pro
         const w = modelSettings({ nx_model_generation: 'latest' });
         w.c.project = { model };
         w.c.rememberSelectedModel = () => w.storage.set('nx_selected_model', w.c.modelSelect.value);
-        w.c.updateModelCostBadge = w.c.updateImageUploadUi = () => {};
+        w.c.updateModelCostBadge = w.c.updateImageUploadUi = w.c.updateProjectSizeWarning = () => {};
         vm.runInNewContext(section('    const projectModel = replaceLegacyModel(project.model);', '    messages.innerHTML = "";'), w.c);
         const expected = model === 'gpt-5.3-codex' ? 'gpt-6-sol' : model;
         assert.equal(w.c.modelSelect.value, expected);
@@ -329,6 +329,7 @@ function workspace(options = {}) {
         currentController: null, currentBalanceGbp: options.balance ?? 1,
         currentProjectId: 'project-1', currentProjectTitle: 'Example',
         currentProjectPersisted: true, hasProjectSnapshots: false,
+        getBuildPlan: () => null,
         activeTask: options.task ?? 'build-indicator', history: [], pendingImage: null,
         pendingAnalyzerExports: [], promptBuilderBypassed: false, promptReviewCompleted: false,
         token: 'test-only', activeProjectStorageKey: 'test-only',
@@ -390,6 +391,7 @@ function workspace(options = {}) {
                             return { done: true };
                         }
                         sent = true;
+                        if (options.blocked) return { done: false, value: Buffer.from('data: ' + JSON.stringify({ type: 'blocked', message: 'Source exceeds absolute response limit.', code: 'SOURCE_RESPONSE_LIMIT' }) + '\n\ndata: [DONE]\n\n') };
                         return { done: false, value: Buffer.from('data: ' + JSON.stringify({
                             type: 'response.output_text.delta', delta: options.text ?? assistantText
                         }) + '\n\n' + (options.incomplete ? 'data: ' + JSON.stringify({
@@ -628,4 +630,42 @@ test('new successful report keeps the same compile-only wording for every suppor
             'Xen successfully compiled the source against the installed NinjaTrader assemblies. No build errors were found.\n\n' +
             'The add-on is ready to download and install in NinjaTrader.', task);
     }
+});
+
+for (const options of [{ blocked: true }, { incomplete: true }, { noDone: true }, { incomplete: true, repair: true }, { noSource: true }]) {
+    test('Build Plan step 4 stays active and retryable: ' + JSON.stringify(options), async () => {
+        const w = workspace(options);
+        const plan = { currentIndex: 3, prompts: Array.from({ length: 5 }, () => ({ prompt: 'Build an indicator' })), stepStatus: 'loaded' };
+        w.c.getBuildPlan = () => plan;
+        w.c.updateBuildPlan = () => {};
+        if (options.noSource) w.c.extractLatestCodeBlock = () => '';
+        vm.runInContext(section('function markBuildPlanPromptSent(', 'function isSavedBuildPlanPrompt('), w.c);
+        await w.submit();
+        assert.equal(plan.currentIndex, 3);
+        assert.ok(['loaded', 'awaiting-clarification'].includes(plan.stepStatus));
+        assert.equal(w.requests.filter(r => r.url === '/api/preflight/build').length, 0);
+        assert.equal(w.requests.filter(r => r.url === '/api/projects').length, 0);
+        if (!options.noSource) assert.equal(w.c.promptInput.value, 'Build an indicator');
+        w.c.setBuildPlanStepStatus('build-checking');
+        w.c.setBuildPlanStepStatus('compiled');
+        w.c.markBuildPlanCompileSucceeded();
+        assert.ok(['loaded', 'awaiting-clarification'].includes(plan.stepStatus));
+        w.c.advanceBuildPlan(plan, 3);
+        assert.equal(plan.currentIndex, 3);
+        w.c.markBuildPlanPromptSent('Build an indicator');
+        assert.equal(plan.stepStatus, 'sent');
+    });
+}
+test('complete Build Plan response becomes ready and can progress after checking', async () => {
+    const w = workspace();
+    const plan = { currentIndex: 3, prompts: Array.from({ length: 5 }, () => ({ prompt: 'Build an indicator' })), stepStatus: 'loaded' };
+    w.c.getBuildPlan = () => plan;
+    w.c.updateBuildPlan = () => {};
+    vm.runInContext(section('function markBuildPlanPromptSent(', 'function isSavedBuildPlanPrompt('), w.c);
+    await w.submit();
+    assert.equal(plan.currentIndex, 3);
+    assert.equal(plan.stepStatus, 'compiled');
+    w.c.loadBuildPlanPrompt = () => {};
+    w.c.advanceBuildPlan(plan, 3);
+    assert.equal(plan.currentIndex, 4);
 });

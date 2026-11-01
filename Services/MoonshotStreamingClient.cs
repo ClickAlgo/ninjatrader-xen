@@ -54,7 +54,7 @@ public sealed class MoonshotStreamingClient(
             model,
             stream = true,
             stream_options = new { include_usage = true },
-            max_tokens = maximumOutputTokens,
+            max_tokens = Math.Min(maximumOutputTokens, ResponseLimits.ForModel(configuration, model)),
             messages
         };
 

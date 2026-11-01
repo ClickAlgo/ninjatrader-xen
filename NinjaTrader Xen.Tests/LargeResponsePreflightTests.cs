@@ -24,10 +24,10 @@ public sealed class LargeResponsePreflightTests
     }
 
     [Theory]
-    [InlineData("convert-strategy", 30000, true)]
-    [InlineData("convert-strategy", 30001, false)]
-    [InlineData("convert-indicator", 30001, false)]
-    [InlineData("existing-strategy", 30001, true)]
+    [InlineData("convert-strategy", 62000, true)]
+    [InlineData("convert-strategy", 62001, false)]
+    [InlineData("convert-indicator", 62001, false)]
+    [InlineData("existing-strategy", 62001, true)]
     public void ConversionSourceSize_IsEnforcedWhenSaving(string task, int length, bool allowed)
     {
         var source = new NinjaTrader_Xen.Models.ExistingCodeSource(
@@ -55,8 +55,8 @@ public sealed class LargeResponsePreflightTests
     [Theory]
     [InlineData(20_000, 10_000, false)]
     [InlineData(20_346, 16_000, true)]
-    [InlineData(30_000, 16_000, true)]
-    [InlineData(30_001, 16_000, false)]
+    [InlineData(62_000, 32_000, true)]
+    [InlineData(62_001, 32_000, false)]
     [InlineData(40_000, 10_000, false)]
     [InlineData(20_000, 5_000, false)]
     public void CompleteSourceFit_ReservesChangeAndFramingHeadroom(
@@ -70,16 +70,16 @@ public sealed class LargeResponsePreflightTests
     }
 
     [Fact]
-    public void OutputCeiling_AllowsSixteenThousandTokens()
+    public void OutputCeiling_AllowsThirtyTwoThousandTokens()
     {
-        Assert.Equal(16_000, ChatEndpoints.MaximumResponseTokens);
+        Assert.Equal(32_000, ChatEndpoints.MaximumResponseTokens);
     }
 
     [Theory]
     [InlineData(0, 0)]
     [InlineData(1, 13_166)]
-    [InlineData(2, 16_000)]
-    [InlineData(110, 16_000)]
+    [InlineData(2, 27_333)]
+    [InlineData(110, 32_000)]
     public void OutputAllowance_RemainsCreditBased(decimal balance, int expected)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(
@@ -95,12 +95,71 @@ public sealed class LargeResponsePreflightTests
     }
 
     [Fact]
+    public void ModelLimit_ConstrainsAffordabilityEvenWithAmpleCredit()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Pricing:Models:test:InputPer1M"] = "15",
+            ["Pricing:Models:test:OutputPer1M"] = "15",
+            ["AI:Models:test:MaximumOutputTokens"] = "12000"
+        }).Build();
+        Assert.Equal(12000, ChatEndpoints.CalculateAffordableOutputTokens(config, "test", "prompt", [], "system", 110, false));
+        Assert.False(ChatEndpoints.CanLikelyFitCompleteSource(new string('x', 30000), 12000));
+    }
+
+    [Fact]
+    public void LargerInputAndImagesStillReduceTheCreditAllowance()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Pricing:Models:test:InputPer1M"] = "15",
+            ["Pricing:Models:test:OutputPer1M"] = "15"
+        }).Build();
+        var baseline = ChatEndpoints.CalculateAffordableOutputTokens(config, "test", "prompt", [], "system", 1, false);
+        Assert.True(ChatEndpoints.CalculateAffordableOutputTokens(config, "test", "prompt", [], new string('x', 40000), 1, false) < baseline);
+        Assert.True(ChatEndpoints.CalculateAffordableOutputTokens(config, "test", "prompt", [], "system", 1, true) < baseline);
+    }
+
+    [Fact]
+    public void MemoryAndExistingWorkingCode_AcceptOnlyCompleteFinishedResponses()
+    {
+        const string code = "public class Example : Strategy { void OnStateChange() {} }";
+        var response = "```csharp\n" + code + "\n```";
+        Assert.Equal(code, ChatEndpoints.GetCompleteResponseCode(response, false));
+        Assert.Empty(ChatEndpoints.GetCompleteResponseCode(response, true));
+        Assert.Empty(ChatEndpoints.GetCompleteResponseCode("```csharp\n" + code[..^1] + "\n```", false));
+        Assert.Empty(ChatEndpoints.GetCompleteResponseCode("```csharp\n" + code, false));
+        Assert.Empty(ChatEndpoints.GetCompleteResponseCode("No complete source returned", false));
+        Assert.Empty(ChatEndpoints.GetCompleteResponseCode(response + "\n```csharp\nunfinished", false));
+        Assert.True(ProjectEndpoints.IsCompleteNinjaScript("public class Example : Strategy { void OnStateChange() { var text = @\"C:\\\"; /* } */ } }"));
+    }
+
+    [Theory]
+    [InlineData("build-strategy")]
+    [InlineData("existing-strategy")]
+    [InlineData("convert-indicator")]
+    public void EverySnapshot_RejectsStructurallyPartialSource(string task)
+    {
+        Assert.False(ProjectEndpoints.IsValidSourceForPersistence(task,
+            "public class Example : Strategy { void OnStateChange() {}"));
+    }
+
+    [Fact]
+    public void RewriteEstimate_IncludesMergeSourcesButExcludesReferenceExamples()
+    {
+        var state = new NinjaTrader_Xen.Models.ExistingCodeState([
+            new("1", "Merge.cs", "additional-source", "merge"),
+            new("2", "Example.cs", "reference-source", "example")], [], null);
+        Assert.Equal("current\nmerge", ChatEndpoints.GetRewriteSource("current", state));
+    }
+
+    [Fact]
     public void AbsoluteSourceLimit_IsCheckedBeforeLowBalance()
     {
         var endpoint = File.ReadAllText(Path.Combine(
             Root, "Endpoints", "ChatEndpoints.cs"));
         var absoluteLimitCheck = endpoint.IndexOf(
-            "!CanLikelyFitCompleteSource(currentCode, MaximumResponseTokens)",
+            "!CanLikelyFitCompleteSource(rewriteSource, ResponseLimits.ForModel(configuration, request.Model))",
             StringComparison.Ordinal);
         var lowBalanceCheck = endpoint.IndexOf(
             "if (maximumOutputTokens < 800)",

@@ -58,7 +58,7 @@ public sealed class ClaudeStreamingClient(
         {
             ["model"] = model,
             ["stream"] = true,
-            ["max_tokens"] = maximumOutputTokens,
+            ["max_tokens"] = Math.Min(maximumOutputTokens, ResponseLimits.ForModel(configuration, model)),
             ["system"] = systemPrompt,
             ["messages"] = messages
         };

@@ -83,7 +83,7 @@ public sealed class OpenAiStreamingClient(
         {
             model,
             stream = true,
-            max_output_tokens = maximumOutputTokens,
+            max_output_tokens = Math.Min(maximumOutputTokens, ResponseLimits.ForModel(configuration, model)),
             input
         };
 

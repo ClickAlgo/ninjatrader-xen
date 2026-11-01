@@ -280,7 +280,7 @@
     position: relative;
     overflow: hidden;
     width: 100%;
-    max-width: 900px;
+    max-width: 800px;
     margin-inline: auto;
     aspect-ratio: 16 / 9;
     border: 1px solid #454545;
@@ -1817,7 +1817,7 @@ tbody tr:last-child td {
 
 .chat-panel {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
     min-width: 0;
     min-height: 0;
     height: calc(100vh - 76px);
@@ -3011,7 +3011,7 @@ html:not([data-theme="light"]) .workspace-header-actions .button:not(.topup-butt
 }
 
 .messages {
-    padding: 28px clamp(24px, 5vw, 76px);
+    padding: 28px 22px;
 }
 
 .message {
@@ -6878,7 +6878,11 @@ html[data-theme="light"] .prompt-builder-help { color: #125a9f; }
 html[data-theme="light"] .prompt-builder-help:hover { color: #0f4778; }
 
 .project-size-warning {
-    margin: 10px 0 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: calc(100% - 44px);
+    max-width: 1140px;
+    margin: 0 auto 10px;
     padding: 12px 14px;
     border: 1px solid #806536;
     border-radius: 8px;
@@ -6917,4 +6921,8 @@ html[data-theme="light"] .project-size-warning {
 }
 @media (prefers-reduced-motion: reduce) {
     #registerForm .registration-pending::before { animation: none; }
+}
+
+@media (max-width: 800px) {
+    .project-size-warning { width: calc(100% - 40px); }
 }

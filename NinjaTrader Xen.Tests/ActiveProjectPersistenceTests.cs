@@ -63,8 +63,8 @@ public sealed class ActiveProjectPersistenceTests
     {
         var html = ReadProjectFile("wwwroot", "workspace.html");
 
-        Assert.Contains("/js/workspace.js?v=1.1.57", html);
-        Assert.Contains("/css/site.css?v=1.0.84", html);
+        Assert.Contains("/js/workspace.js?v=1.1.60", html);
+        Assert.Contains("/css/site.css?v=1.0.85", html);
     }
 
     private static string FunctionBody(string script, string declaration)

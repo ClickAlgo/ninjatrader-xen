@@ -12,7 +12,11 @@ namespace NinjaTrader_Xen.Endpoints;
 
 public static class ChatEndpoints
 {
-    internal const int MaximumResponseTokens = 16_000;
+    internal const int MaximumResponseTokens = ResponseLimits.MaximumOutputTokens;
+    internal const decimal RewriteCharactersPerToken = 2.5m;
+    internal const decimal RewriteGrowthFactor = 1.25m;
+    internal const int RewriteOverheadTokens = 1_000;
+    internal const decimal RewriteWarningFraction = 0.85m;
 
     private static readonly HashSet<string> AllowedTasks =
         new(StringComparer.OrdinalIgnoreCase)
@@ -49,6 +53,16 @@ public static class ChatEndpoints
 
     public static IEndpointRouteBuilder MapChatEndpoints(this IEndpointRouteBuilder app)
     {
+        app.MapGet("/api/chat/limits", (IConfiguration configuration) => Results.Ok(new
+        {
+            maximumResponseTokens = MaximumResponseTokens,
+            modelResponseTokens = AllowedModels.ToDictionary(model => model,
+                model => ResponseLimits.ForModel(configuration, model)),
+            rewriteCharactersPerToken = RewriteCharactersPerToken,
+            rewriteGrowthFactor = RewriteGrowthFactor,
+            rewriteOverheadTokens = RewriteOverheadTokens,
+            rewriteWarningFraction = RewriteWarningFraction
+        }));
         app.MapPost("/api/chat/stream", Stream).RequireAuthorization();
         return app;
     }
@@ -373,12 +387,14 @@ public static class ChatEndpoints
             balanceGbp,
             image is not null);
 
-        if (RequiresCompleteSourceResponse(route.Intent, currentCode) &&
-            !CanLikelyFitCompleteSource(currentCode, MaximumResponseTokens))
+        var rewriteSource = GetRewriteSource(currentCode, existingCodeState);
+        if (RequiresCompleteSourceResponse(route.Intent, rewriteSource) &&
+            !CanLikelyFitCompleteSource(rewriteSource, ResponseLimits.ForModel(configuration, request.Model)))
         {
             await WriteEvent(context, new
             {
                 type = "blocked",
+                code = "SOURCE_RESPONSE_LIMIT",
                 message =
                     "This source file is too large for a complete AI rewrite, even with additional credit. " +
                     "Adding credit will not increase this limit. No AI credit was used. Ask Xen to analyse it without rewriting the full file, or " +
@@ -416,8 +432,8 @@ public static class ChatEndpoints
             return;
         }
 
-        if (RequiresCompleteSourceResponse(route.Intent, currentCode) &&
-            !CanLikelyFitCompleteSource(currentCode, maximumOutputTokens))
+        if (RequiresCompleteSourceResponse(route.Intent, rewriteSource) &&
+            !CanLikelyFitCompleteSource(rewriteSource, maximumOutputTokens))
         {
             await WriteEvent(context, new
             {
@@ -525,8 +541,7 @@ public static class ChatEndpoints
                 try
                 {
                     var responseText = assistantText.ToString();
-                    var responseCode = SqlProjectMemoryStore.ExtractLatestCode(
-                        [new ChatTurn("assistant", responseText)]);
+                    var responseCode = GetCompleteResponseCode(responseText, incomplete);
                     await projectMemoryStore.AppendTurnAsync(
                         new ProjectMemoryUpdate(subscriberId, projectId, request.Task,
                             request.Prompt.Trim(), responseText,
@@ -548,8 +563,7 @@ public static class ChatEndpoints
                 try
                 {
                     var responseText = assistantText.ToString();
-                    var responseCode = SqlProjectMemoryStore.ExtractLatestCode(
-                        [new ChatTurn("assistant", responseText)]);
+                    var responseCode = GetCompleteResponseCode(responseText, incomplete);
                     var decisions = existingCodeState.Decisions
                         .Append(new ExistingCodeDecision(
                             SqlProjectMemoryStore.CleanUserMemoryForExistingCode(request.Prompt),
@@ -781,8 +795,21 @@ public static class ChatEndpoints
         var affordableTokens = decimal.Floor(
             availableOutputUsd / pricing.OutputPer1M * 1_000_000m);
 
-        return (int)Math.Clamp(affordableTokens, 0, MaximumResponseTokens);
+        return (int)Math.Clamp(affordableTokens, 0, ResponseLimits.ForModel(configuration, model));
     }
+
+    internal static string GetCompleteResponseCode(string response, bool incomplete)
+    {
+        if (incomplete || System.Text.RegularExpressions.Regex.Matches(response, "```").Count % 2 != 0)
+            return string.Empty;
+        var code = SqlProjectMemoryStore.ExtractLatestCode([new ChatTurn("assistant", response)]);
+        return ProjectEndpoints.IsCompleteNinjaScript(code) ? code : string.Empty;
+    }
+
+    internal static string GetRewriteSource(string currentCode, ExistingCodeState? state) =>
+        string.Join("\n", new[] { currentCode }.Concat(
+            (state?.Sources ?? []).Where(source => source.Role == "additional-source")
+                .Select(source => source.Code)));
 
     internal static bool RequiresCompleteSourceResponse(
         string intent,
@@ -800,8 +827,8 @@ public static class ChatEndpoints
         // Code can tokenize more densely than billing's general text estimate.
         // Reserve 25% for edits and 1,000 tokens for framing/model reasoning.
         // This remains a heuristic: large new features can still exceed it.
-        var sourceTokens = (int)Math.Ceiling(currentCode.Length / 2.5m);
-        var requiredTokens = (int)Math.Ceiling(sourceTokens * 1.25m) + 1_000;
+        var sourceTokens = (int)Math.Ceiling(currentCode.Length / RewriteCharactersPerToken);
+        var requiredTokens = (int)Math.Ceiling(sourceTokens * RewriteGrowthFactor) + RewriteOverheadTokens;
         return requiredTokens <= maximumOutputTokens;
     }
 

@@ -28,6 +28,7 @@ const BACKTEST_REPORT_INTRODUCTION =
     "considering simulation or live use. It is not a profitability forecast " +
     "or trading recommendation.";
 
+let projectSizePolicy = null;
 let activeTask = "build-strategy";
 let history = [];
 let generating = false;
@@ -191,6 +192,7 @@ cancelButton.addEventListener("click", () => {
     currentController.abort();
 });
 loadBalance();
+loadProjectSizePolicy();
 showTrialWelcome();
 showMobileWorkspaceNotice();
 renderActiveBuildPlan();
@@ -648,7 +650,13 @@ form.addEventListener("submit", async event => {
             }
             updateProjectTitle();
         }
-        const buildPlanStepReady = markBuildPlanResponseReady(prompt);
+        const buildPlanStepReady = completeResponseCode
+            ? markBuildPlanResponseReady(prompt)
+            : false;
+        if (!completeResponseCode) {
+            if (incompleteMessage) restoreBuildPlanPromptLoaded(prompt);
+            else if (getBuildPlan()?.stepStatus === "sent") setBuildPlanStepStatus("awaiting-clarification");
+        }
         assistantMessage.classList.remove("generating");
         if (activeTask === "analyse-backtest") {
             assistantMessage.classList.add("backtest-report-message");
@@ -2313,6 +2321,7 @@ function startNewProject(resetTask = true) {
     resetProjectOnlyModels();
     applyPreferredModelGeneration();
     acceptedModelSelection = modelSelect.value;
+    updateProjectSizeWarning();
     rememberSelectedModel();
     updateModelCostBadge();
     updateImageUploadUi();
@@ -2452,6 +2461,7 @@ function handleModelChange() {
     }
 
     acceptedModelSelection = modelSelect.value;
+    updateProjectSizeWarning();
     rememberSelectedModel();
     updateModelCostBadge();
     updateImageUploadUi();
@@ -4176,11 +4186,15 @@ function setBuildPlanStepStatus(stepStatus) {
     const plan = getBuildPlan();
     if (!plan || plan.completed)
         return;
+    if (["build-checking", "build-failed", "compiled"].includes(stepStatus) &&
+        !["response-ready", "build-checking", "build-failed", "compiled"].includes(plan.stepStatus))
+        return;
     plan.stepStatus = stepStatus;
     updateBuildPlan(plan);
 }
 
 function advanceBuildPlan(plan, index) {
+    if (!["response-ready", "compiled", "build-failed"].includes(plan.stepStatus)) return;
     const finalStep = index === plan.prompts.length - 1;
     if (finalStep) {
         plan.completed = true;
@@ -4207,11 +4221,16 @@ function restoreBuildPlanPromptLoaded(prompt) {
         ? "loaded"
         : "awaiting-clarification";
     updateBuildPlan(plan);
+    if (!promptInput.value.trim()) {
+        promptInput.value = prompt;
+        updateClearInputButton();
+    }
 }
 
 function markBuildPlanCompileSucceeded() {
     const plan = getBuildPlan();
-    if (!plan || plan.completed)
+    if (!plan || plan.completed ||
+        !["response-ready", "build-checking", "build-failed", "compiled"].includes(plan.stepStatus))
         return;
     plan.stepStatus = "compiled";
     updateBuildPlan(plan);
@@ -4576,17 +4595,41 @@ function updateHistoryButton() {
         : "History is available after Xen saves a source snapshot";
 }
 
+async function loadProjectSizePolicy() {
+    try {
+        const response = await fetch("/api/chat/limits", { cache: "no-store" });
+        if (!response.ok) return;
+        const policy = await response.json();
+        if (![policy.maximumResponseTokens, policy.rewriteCharactersPerToken,
+            policy.rewriteGrowthFactor, policy.rewriteOverheadTokens, policy.rewriteWarningFraction]
+            .every(value => Number.isFinite(value) && value > 0)) return;
+        projectSizePolicy = policy;
+        updateProjectSizeWarning();
+    } catch {
+        // The server still enforces size and credit checks if the advisory cannot load.
+    }
+}
+
 function updateProjectSizeWarning() {
     const warning = document.getElementById("projectSizeWarning");
     if (!warning) return;
-    const source = (isExistingCodeTask() ? existingCodeState.workingCode : getLatestGeneratedCode()) ||
+    warning.hidden = true;
+    warning.textContent = "";
+    if (!projectSizePolicy || activeTask === "analyse-backtest") return;
+    // Match server precedence: working implementation, current upload, saved/generated source.
+    const currentSource = existingCodeState.workingCode ||
         existingCodeState.sources.find(item => item.role === "current-source")?.code ||
-        getLatestGeneratedCode();
-    const applies = activeTask !== "analyse-backtest";
-    warning.hidden = !applies || source.length < 24_000;
-    warning.textContent = source.length > 30_000
-        ? "Project size: this code exceeds Xen’s estimated limit for a complete rewrite. Simplify the project or seek developer assistance. Your last complete code remains available."
-        : "Project size: your code is approaching Xen’s estimated limit. Further features or major changes may need simpler requirements or developer assistance. Your last complete code remains available.";
+        getLatestGeneratedCode() || "";
+    const source = [currentSource, ...existingCodeState.sources
+        .filter(item => item.role === "additional-source").map(item => item.code)].join("\n");
+    const policy = projectSizePolicy;
+    const capacity = policy.modelResponseTokens?.[modelSelect.value] || policy.maximumResponseTokens;
+    const requiredTokens = Math.ceil(Math.ceil(source.length / policy.rewriteCharactersPerToken) *
+        policy.rewriteGrowthFactor) + policy.rewriteOverheadTokens;
+    // Oversized projects receive one actionable blocking message in chat.
+    warning.hidden = requiredTokens < capacity * policy.rewriteWarningFraction || requiredTokens > capacity;
+    if (!warning.hidden)
+        warning.textContent = "Large project: further changes may approach the response limit. Your available credit may limit the response sooner.";
 }
 
 // Bound the entire operation, including response-body reads. Abort the network
@@ -5300,6 +5343,7 @@ function applyProjectToWorkspace(project) {
             ? projectModel
             : modelForGeneration(defaultModel, preferredModelGeneration());
     acceptedModelSelection = modelSelect.value;
+    updateProjectSizeWarning();
     rememberSelectedModel();
     updateModelCostBadge();
     updateImageUploadUi();
@@ -5601,6 +5645,7 @@ function applySettings(event) {
     const generation = new FormData(settingsForm).get("modelGeneration");
     setModelGeneration(generation, true);
     acceptedModelSelection = modelSelect.value;
+    updateProjectSizeWarning();
     rememberSelectedModel();
     updateModelCostBadge();
     updateImageUploadUi();

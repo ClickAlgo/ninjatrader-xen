@@ -681,8 +681,7 @@ public static class ProjectEndpoints
         if (request.Messages.Count is < 1 or > 100)
             return Results.BadRequest(new { message = "Project messages are invalid." });
 
-        if (RequiresCompleteCodeForPersistence(request.Task) &&
-            !IsCompleteNinjaScript(request.LatestCode))
+        if (!IsValidSourceForPersistence(request.Task, request.LatestCode))
         {
             return Results.BadRequest(new
             {
@@ -1009,11 +1008,16 @@ public static class ProjectEndpoints
     internal static bool RequiresCompleteCodeForPersistence(string task) =>
         task is "build-strategy" or "build-indicator";
 
+    internal static bool IsValidSourceForPersistence(string task, string? code) =>
+        !RequiresCompleteCodeForPersistence(task) && string.IsNullOrWhiteSpace(code) ||
+        IsCompleteNinjaScript(code);
+
     internal static bool IsCompleteNinjaScript(string? code) =>
         !string.IsNullOrWhiteSpace(code) &&
         Regex.IsMatch(code,
             @"\bclass\s+[A-Za-z_][A-Za-z0-9_]*[\s\S]{0,300}:\s*(?:[\w.]+\.)?(?:Strategy|Indicator)\b") &&
-        Regex.IsMatch(code, @"\bOnStateChange\s*\(");
+        Regex.IsMatch(code, @"\bOnStateChange\s*\(") &&
+        NinjaTrader_Xen.Services.SourceCompleteness.HasBalancedBraces(code);
 
     public sealed record PinRevisionRequest(bool Pinned);
     public sealed record DeleteRevisionHistoryRequest(string? Confirmation);
