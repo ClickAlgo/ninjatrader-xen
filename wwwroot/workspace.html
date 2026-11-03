@@ -31,8 +31,10 @@
         <div class="workspace-header-actions">
             <button id="projectsButton" class="button workspace-action" type="button">Projects</button>
             <button id="codeViewButton" class="button workspace-action" type="button"
-                title="History is available after Xen saves a source snapshot"
-                disabled>History</button>
+                    title="History is available after Xen saves a source snapshot"
+                    disabled>
+                History
+            </button>
             <span id="workspaceBalance" class="balance-pill">Credit: —</span>
             <a class="button topup-button" href="/topup.html">Top up</a>
             <a class="button" href="/account.html">Account</a>
@@ -82,13 +84,13 @@
                     <span>Report a problem</span>
                 </button>
                 <a class="workspace-support-link"
-                    href="https://help.clickalgo.com/ninjatrader-xen/"
-                    target="_blank" rel="noopener noreferrer">
+                   href="https://help.clickalgo.com/ninjatrader-xen/"
+                   target="_blank" rel="noopener noreferrer">
                     <span class="workspace-guide-icon" aria-hidden="true"></span>
                     <span>User guide</span>
                 </a>
                 <button id="themeToggleButton" class="workspace-support-link" type="button"
-                    aria-pressed="false">
+                        aria-pressed="false">
                     <span id="themeToggleIcon" class="workspace-theme-icon" aria-hidden="true">☼</span>
                     <span id="themeToggleLabel">Light theme</span>
                 </button>
@@ -114,18 +116,30 @@
                     </span>
                     <select id="modelSelect">
                         <option value="gpt-6-sol" data-model-generation="established"
-                            data-model-family="openai-sol" hidden disabled>GPT Sol 6</option>
+                                data-model-family="openai-sol" hidden disabled>
+                            GPT Sol 6
+                        </option>
                         <option value="gpt-6.1-sol" data-model-generation="latest"
-                            data-model-family="openai-sol" selected>GPT Sol 6.1</option>
+                                data-model-family="openai-sol" selected>
+                            GPT Sol 6.1
+                        </option>
                         <option value="claude-opus-5-5">Claude Opus 5.5</option>
                         <option value="gpt-5.6-luna" data-model-generation="established"
-                            data-model-family="openai-luna" hidden disabled>GPT Luna 5.6</option>
+                                data-model-family="openai-luna" hidden disabled>
+                            GPT Luna 5.6
+                        </option>
                         <option value="gpt-6-luna" data-model-generation="latest"
-                            data-model-family="openai-luna">GPT Luna 6</option>
+                                data-model-family="openai-luna">
+                            GPT Luna 6
+                        </option>
                         <option value="gpt-5.6-sol" data-model-family="openai-sol" data-project-only-model
-                            data-fallback-model="gpt-6-sol" hidden disabled>GPT Sol 5.6</option>
+                                data-fallback-model="gpt-6-sol" hidden disabled>
+                            GPT Sol 5.6
+                        </option>
                         <option value="claude-sonnet-4-6" data-project-only-model
-                            data-fallback-model="claude-opus-5-5" hidden disabled>Claude Sonnet 4.6</option>
+                                data-fallback-model="claude-opus-5-5" hidden disabled>
+                            Claude Sonnet 4.6
+                        </option>
                         <!--<option value="deepseek-v4-pro">DeepSeek Pro V4</option>-->
                     </select>
                 </label>
@@ -149,26 +163,28 @@
                     <div class="composer-import-actions">
                         <div id="sourceImport" class="source-import" hidden>
                             <input id="sourceFileInput" type="file"
-                                accept=".cs,.txt,.mq4,.mq5,.pine,text/plain">
+                                   accept=".cs,.txt,.mq4,.mq5,.pine,text/plain">
                             <button id="sourceFileButton" class="button source-file-button"
-                                type="button">Upload source file</button>
+                                    type="button">
+                                Upload source file
+                            </button>
                             <input id="analyzerTradesFileInput" type="file"
-                                accept=".csv,text/csv">
+                                   accept=".csv,text/csv">
                             <button id="analyzerTradesFileButton"
-                                class="button source-file-button" type="button" hidden>
+                                    class="button source-file-button" type="button" hidden>
                                 Add Trades CSV (optional)
                             </button>
                             <div id="sourceFileStatus" role="status">or paste the complete strategy source below</div>
                             <a id="analyzerExportGuide" class="analyzer-export-guide"
-                                href="https://help.clickalgo.com/ninjatrader-xen/strategy-analyzer/"
-                                target="_blank" rel="noopener noreferrer" hidden>How to export results</a>
+                               href="https://help.clickalgo.com/ninjatrader-xen/strategy-analyzer/"
+                               target="_blank" rel="noopener noreferrer" hidden>How to export results</a>
                         </div>
                         <div id="imageImport" class="image-import" hidden>
                             <input id="imageFileInput" type="file"
-                                accept="image/png,image/jpeg,image/webp">
+                                   accept="image/png,image/jpeg,image/webp">
                             <button id="imageFileButton" class="button image-file-button"
-                                type="button" aria-label="Upload reference image"
-                                title="Upload reference image">
+                                    type="button" aria-label="Upload reference image"
+                                    title="Upload reference image">
                                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                                     <rect x="3" y="4" width="18" height="16" rx="2"></rect>
                                     <circle cx="8.5" cy="9" r="1.5"></circle>
@@ -180,20 +196,22 @@
                             <div id="imagePreview" class="image-preview" hidden>
                                 <img id="imagePreviewContent" alt="Attached reference">
                                 <button id="removeImageButton" type="button"
-                                    aria-label="Remove reference image">&times;</button>
+                                        aria-label="Remove reference image">
+                                    &times;
+                                </button>
                             </div>
                         </div>
                     </div>
                     <div id="existingCodeAttachments" class="existing-code-attachments" hidden></div>
                     <div id="analyzerAttachments" class="analyzer-attachments"
-                        aria-label="Attached Strategy Analyzer files" hidden></div>
+                         aria-label="Attached Strategy Analyzer files" hidden></div>
                 </div>
                 <textarea id="promptInput" rows="3" maxlength="60000"
-                    placeholder="Describe your NinjaTrader strategy…"></textarea>
+                          placeholder="Describe your NinjaTrader strategy…"></textarea>
                 <div class="composer-footer">
                     <div class="composer-context-actions">
                         <span id="buildProgress" class="working-indicator composer-review-loading"
-                            role="status" hidden>
+                              role="status" hidden>
                             <span class="working-dot" aria-hidden="true"></span>
                             <span class="working-dot" aria-hidden="true"></span>
                             <span class="working-dot" aria-hidden="true"></span>
@@ -201,15 +219,21 @@
                         </span>
                         <span id="chatStatus" class="chat-status" role="status"></span>
                         <button id="newProjectButton"
-                            class="button clear-task-button"
-                            type="button">Clear Task</button>
+                                class="button clear-task-button"
+                                type="button">
+                            Clear Task
+                        </button>
                     </div>
                     <div class="composer-actions">
                         <button id="clearInputButton"
-                            class="button clear-input-button"
-                            type="button" hidden>Clear</button>
+                                class="button clear-input-button"
+                                type="button" hidden>
+                            Clear
+                        </button>
                         <button id="cancelButton" class="button cancel-button"
-                            type="button" disabled>Cancel</button>
+                                type="button" disabled>
+                            Cancel
+                        </button>
                         <button id="sendButton" class="button primary send-button" type="submit">
                             <span class="send-label">Send</span>
                             <span class="send-spinner" aria-hidden="true"></span>
@@ -222,20 +246,22 @@
 
     <div id="existingCodeModal" class="projects-modal" hidden>
         <section class="prompt-builder-dialog" role="dialog" aria-modal="true"
-            aria-labelledby="existingCodeTitle">
+                 aria-labelledby="existingCodeTitle">
             <header class="projects-dialog-header">
                 <div>
                     <p class="eyebrow">PROJECT SOURCE</p>
                     <h2 id="existingCodeTitle">Add source code</h2>
                 </div>
                 <button id="closeExistingCodeButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <form id="existingCodeForm" class="feedback-form">
                 <label class="feedback-field">
                     <span>File name</span>
                     <input id="existingCodeFileName" maxlength="160"
-                        placeholder="MyIndicator.cs" required>
+                           placeholder="MyIndicator.cs" required>
                 </label>
                 <label id="existingCodeRoleField" class="feedback-field">
                     <span>How this source is used</span>
@@ -248,23 +274,25 @@
                 <label class="feedback-field">
                     <span id="existingCodeSourceLabel">NinjaScript source</span>
                     <textarea id="existingCodeText" rows="14" maxlength="500000"
-                        placeholder="Paste the complete NinjaScript source here" required></textarea>
+                              placeholder="Paste the complete NinjaScript source here" required></textarea>
                 </label>
                 <button id="uploadExistingCodeButton"
-                    class="button existing-code-upload-button" type="button">
+                        class="button existing-code-upload-button" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
                     </svg>
                     <span id="uploadExistingCodeLabel">Or upload source file</span>
                 </button>
                 <a id="existingCodeHelpLink" class="existing-code-help-link"
-                    href="https://help.clickalgo.com/ninjatrader-xen/existing-code/"
-                    target="_blank" rel="noopener noreferrer">Need help adding existing code?</a>
+                   href="https://help.clickalgo.com/ninjatrader-xen/existing-code/"
+                   target="_blank" rel="noopener noreferrer">Need help adding existing code?</a>
                 <p id="existingCodeStatus" class="feedback-status" role="status"></p>
                 <footer class="feedback-actions">
                     <button id="cancelExistingCodeButton" class="button" type="button">Cancel</button>
                     <button id="saveExistingCodeButton" class="button primary"
-                        type="submit">Add source code</button>
+                            type="submit">
+                        Add source code
+                    </button>
                 </footer>
             </form>
         </section>
@@ -272,13 +300,15 @@
 
     <div id="settingsModal" class="projects-modal" hidden>
         <section class="settings-dialog" role="dialog" aria-modal="true"
-            aria-labelledby="settingsTitle">
+                 aria-labelledby="settingsTitle">
             <header class="projects-dialog-header">
                 <div>
                     <h2 id="settingsTitle">Settings</h2>
                 </div>
                 <button id="closeSettingsButton" class="dialog-close" type="button"
-                    aria-label="Close">&times;</button>
+                        aria-label="Close">
+                    &times;
+                </button>
             </header>
             <form id="settingsForm" class="settings-form">
                 <fieldset class="settings-group">
@@ -331,22 +361,28 @@
 
     <div id="strategyConversionRiskModal" class="projects-modal" hidden>
         <section class="prompt-builder-dialog conversion-risk-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="strategyConversionRiskTitle">
+                 aria-modal="true" aria-labelledby="strategyConversionRiskTitle">
             <header class="projects-dialog-header">
                 <div>
                     <p class="eyebrow">BEFORE LIVE USE</p>
                     <h2 id="strategyConversionRiskTitle">Strategy timing may differ</h2>
                 </div>
                 <button id="closeStrategyConversionRiskButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <div class="conversion-risk-content">
-                <p>Converted strategies can behave differently because platforms process bars,
-                    ticks and orders differently. Broker data can also affect signal and fill timing.</p>
-                <p>A successful build confirms compatibility, not identical strategy behaviour.
-                    Compare entry and exit timing with the original before live use.</p>
+                <p>
+                    Converted strategies can behave differently because platforms process bars,
+                    ticks and orders differently. Broker data can also affect signal and fill timing.
+                </p>
+                <p>
+                    A successful build confirms compatibility, not identical strategy behaviour.
+                    Compare entry and exit timing with the original before live use.
+                </p>
                 <a href="https://help.clickalgo.com/ninjatrader-xen/build-strategies/#strategy-conversion-timing"
-                    target="_blank" rel="noopener noreferrer">Read about strategy conversion timing</a>
+                   target="_blank" rel="noopener noreferrer">Read about strategy conversion timing</a>
                 <label class="conversion-risk-choice">
                     <input id="hideStrategyConversionRisk" type="checkbox">
                     <span>Do not show this again</span>
@@ -354,23 +390,29 @@
             </div>
             <footer class="feedback-actions">
                 <button id="cancelStrategyConversionDownloadButton" class="button"
-                    type="button">Cancel</button>
+                        type="button">
+                    Cancel
+                </button>
                 <button id="continueStrategyConversionDownloadButton" class="button primary"
-                    type="button">Continue download</button>
+                        type="button">
+                    Continue download
+                </button>
             </footer>
         </section>
     </div>
 
     <div id="promptBuilderModal" class="projects-modal" hidden>
         <section class="prompt-builder-dialog" role="dialog" aria-modal="true"
-            aria-labelledby="promptBuilderTitle">
+                 aria-labelledby="promptBuilderTitle">
             <header class="projects-dialog-header">
                 <div>
                     <p class="eyebrow">PROMPT REVIEW</p>
                     <h2 id="promptBuilderTitle">Clarify your build request</h2>
                 </div>
                 <button id="closePromptBuilderButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <p id="promptBuilderReason" class="prompt-builder-reason"></p>
             <div id="promptBuilderBody" class="prompt-builder-body"></div>
@@ -381,14 +423,16 @@
 
     <div id="feedbackModal" class="projects-modal" hidden>
         <section class="feedback-dialog" role="dialog" aria-modal="true"
-            aria-labelledby="feedbackTitle">
+                 aria-labelledby="feedbackTitle">
             <header class="projects-dialog-header">
                 <div>
                     <p class="eyebrow">SUPPORT</p>
                     <h2 id="feedbackTitle">Feedback &amp; report a problem</h2>
                 </div>
                 <button id="closeFeedbackButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <form id="feedbackForm" class="feedback-form">
                 <p>
@@ -405,8 +449,8 @@
                 <label class="feedback-field">
                     <span>What would you like us to know?</span>
                     <textarea id="feedbackComment" rows="6" maxlength="2000"
-                        placeholder="Describe your feedback or what went wrong..."
-                        required></textarea>
+                              placeholder="Describe your feedback or what went wrong..."
+                              required></textarea>
                 </label>
                 <label class="feedback-diagnostics">
                     <input id="feedbackIncludeDiagnostics" type="checkbox" checked>
@@ -418,9 +462,13 @@
                 <p id="feedbackStatus" class="feedback-status" role="status"></p>
                 <div class="feedback-actions">
                     <button id="cancelFeedbackButton" class="button"
-                        type="button">Cancel</button>
+                            type="button">
+                        Cancel
+                    </button>
                     <button id="submitFeedbackButton" class="button primary"
-                        type="submit">Send report</button>
+                            type="submit">
+                        Send report
+                    </button>
                 </div>
             </form>
         </section>
@@ -428,14 +476,16 @@
 
     <div id="requirementsValidationModal" class="projects-modal" hidden>
         <section class="requirements-validation-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="requirementsValidationTitle">
+                 aria-modal="true" aria-labelledby="requirementsValidationTitle">
             <header class="projects-dialog-header">
                 <div>
                     <p class="eyebrow">CODE AUDIT</p>
                     <h2 id="requirementsValidationTitle">Verify requirements</h2>
                 </div>
                 <button id="closeRequirementsValidationButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <form id="requirementsValidationForm" class="requirements-validation-form">
                 <p>
@@ -446,19 +496,23 @@
                 <label class="feedback-field">
                     <span>Requirements to verify</span>
                     <textarea id="requirementsValidationText" rows="12"
-                        maxlength="100000" required></textarea>
+                              maxlength="100000" required></textarea>
                 </label>
                 <p id="requirementsValidationModel"
-                    class="requirements-validation-model">
+                   class="requirements-validation-model">
                     Verification uses the selected model and consumes Xen credit.
                 </p>
                 <p id="requirementsValidationStatus"
-                    class="feedback-status" role="status"></p>
+                   class="feedback-status" role="status"></p>
                 <div class="feedback-actions">
                     <button id="cancelRequirementsValidationButton"
-                        class="button" type="button">Cancel</button>
+                            class="button" type="button">
+                        Cancel
+                    </button>
                     <button id="runRequirementsValidationButton"
-                        class="button primary" type="submit">Run verification</button>
+                            class="button primary" type="submit">
+                        Run verification
+                    </button>
                 </div>
             </form>
         </section>
@@ -466,14 +520,16 @@
 
     <div id="codeWorkspaceModal" class="projects-modal" hidden>
         <section class="code-workspace-dialog" role="dialog" aria-modal="true"
-            aria-labelledby="codeWorkspaceTitle">
+                 aria-labelledby="codeWorkspaceTitle">
             <header class="projects-dialog-header code-workspace-header">
                 <div>
                     <p class="eyebrow">SOURCE HISTORY</p>
                     <h2 id="codeWorkspaceTitle">Code snapshots</h2>
                 </div>
                 <button id="closeCodeWorkspaceButton" class="dialog-close"
-                    type="button" aria-label="Close">&times;</button>
+                        type="button" aria-label="Close">
+                    &times;
+                </button>
             </header>
             <div class="code-workspace-layout">
                 <section class="code-workspace-editor">
@@ -484,18 +540,22 @@
                         </div>
                         <div>
                             <button id="copyWorkspaceCodeButton" class="button"
-                                type="button" disabled>Copy code</button>
+                                    type="button" disabled>
+                                Copy code
+                            </button>
                             <button id="downloadWorkspaceCodeButton" class="button"
-                                type="button" disabled>Download .cs</button>
+                                    type="button" disabled>
+                                Download .cs
+                            </button>
                         </div>
                     </div>
                     <section class="code-workspace-prompt"
-                        aria-labelledby="codeWorkspacePromptLabel">
+                             aria-labelledby="codeWorkspacePromptLabel">
                         <strong id="codeWorkspacePromptLabel">Prompt used for this snapshot</strong>
                         <p id="codeWorkspacePrompt">Select a snapshot to view its prompt.</p>
                     </section>
                     <pre id="codeWorkspacePreview"
-                        class="code-workspace-preview"><code>Select a saved project with generated code.</code></pre>
+                         class="code-workspace-preview"><code>Select a saved project with generated code.</code></pre>
                 </section>
                 <aside class="revision-panel">
                     <div class="revision-panel-heading">
@@ -512,13 +572,17 @@
                     <div id="revisionList" class="revision-list"></div>
                     <div id="revisionControls" class="revision-controls" hidden>
                         <button id="previousRevisionPageButton" class="button"
-                            type="button">Previous</button>
+                                type="button">
+                            Previous
+                        </button>
                         <span id="revisionPageLabel">Page 1 of 1</span>
                         <button id="nextRevisionPageButton" class="button"
-                            type="button">Next</button>
+                                type="button">
+                            Next
+                        </button>
                     </div>
                     <button id="deleteUnpinnedRevisionsButton"
-                        class="revision-delete-history" type="button">
+                            class="revision-delete-history" type="button">
                         Delete unpinned history
                     </button>
                 </aside>
@@ -527,5 +591,19 @@
     </div>
 
     <script src="/js/workspace.js?v=1.1.60"></script>
+
+    <!-- Elfsight AI Chatbot | cTrader Xen -->
+    <style>
+        @media (width < 1650px) {
+            #__EAAPS_PORTAL,
+            elfsight-app-6c834665-8e92-47a7-82cb-4cca578f409f {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <!-- Elfsight AI Chatbot | NinjaTrader Xen -->
+    <script src="https://elfsightcdn.com/platform.js" async></script>
+    <div class="elfsight-app-6c834665-8e92-47a7-82cb-4cca578f409f" data-elfsight-app-lazy></div>
 </body>
 </html>
