@@ -12,7 +12,7 @@ public sealed class AiStreamingClient(
         FindProvider(model)?.IsConfigured ?? false;
 
     public bool SupportsImages(string model) =>
-        FindProvider(model)?.SupportsImages(model) ?? false;
+        FindProvider(model)?.SupportsImages(ModelCompatibility.Resolve(model)) ?? false;
 
     public IAsyncEnumerable<AiStreamEvent> StreamAsync(
         string model,
@@ -23,6 +23,7 @@ public sealed class AiStreamingClient(
         int maximumOutputTokens,
         CancellationToken cancellationToken)
     {
+        model = ModelCompatibility.Resolve(model);
         var provider = FindProvider(model)
             ?? throw new InvalidOperationException(
                 $"No AI provider supports model '{model}'.");
@@ -44,7 +45,7 @@ public sealed class AiStreamingClient(
     }
 
     private IAiStreamingProvider? FindProvider(string model) =>
-        _providers.FirstOrDefault(provider => provider.Supports(model));
+        _providers.FirstOrDefault(provider => provider.Supports(ModelCompatibility.Resolve(model)));
 }
 
 public interface IAiStreamingProvider

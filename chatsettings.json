@@ -2,6 +2,15 @@
   "Pricing": {
     "RetailMargin": 0.80,
     "Models": {
+      "gpt-6.2-sol": {
+        "InputPer1M": 2.00,
+        "CachedInputPer1M": 0.10,
+        "OutputPer1M": 10.00
+      },
+      "claude-sonnet-5-5": {
+        "InputPer1M": 2.00,
+        "OutputPer1M": 10.00
+      },
       "gpt-6.1-sol": {
         "InputPer1M": 2.00,
         "CachedInputPer1M": 0.10,

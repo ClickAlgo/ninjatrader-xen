@@ -56,9 +56,10 @@ const buildPlanStorageKey = "nx_active_build_plan_v1";
 const mobileWorkspaceNoticeKey = "nx_mobile_workspace_notice_dismissed";
 const strategyConversionRiskHiddenKey = "nx_strategy_conversion_risk_hidden";
 const modelGenerationStorageKey = "nx_model_generation";
-const defaultModel = "gpt-6-sol";
+const defaultModel = "gpt-6.2-sol";
 const legacyModelReplacements = new Map([
-    ["gpt-5.3-codex", "gpt-6-sol"],
+    ["gpt-6-sol", "gpt-6.1-sol"],
+    ["gpt-5.3-codex", "gpt-6.1-sol"],
     ["claude-opus-5", "claude-opus-5-5"]
 ]);
 const preflightRepairPromptPrefix =
@@ -2623,16 +2624,16 @@ function showOversizedSourceWarning(task = activeTask) {
     sourceFileStatus.replaceChildren();
 
     const title = document.createElement("strong");
-    title.textContent = `This ${sourceType} is too large for Xen to convert in one response.`;
+    title.textContent = `This ${sourceType} file exceeds the 32 KB upload limit.`;
     const context = document.createElement("p");
     context.textContent =
-        "Adding credit will not increase this limit. No AI credit was used. The maximum source length is 30,000 characters.";
+        "Paste the source into Share source code to check whether it can fit in one response. No AI credit was used.";
     const risk = document.createElement("p");
     risk.textContent =
         `Current AI technology may omit logic, return incomplete NinjaScript, or change ${sourceType} behaviour when converting the entire project in one request.`;
     const guidance = document.createElement("p");
     guidance.textContent =
-        `Divide the source into smaller logical components, convert each component separately, then integrate and compile the complete NinjaScript ${sourceType}.`;
+        `If Xen cannot convert the pasted source in one response, divide it into smaller logical components, convert each component separately, then integrate and compile the complete NinjaScript ${sourceType}.`;
     const alternative = document.createElement("p");
     alternative.append("Alternatively, use ClickAlgo’s development services by contacting ");
     const email = document.createElement("a");
@@ -2709,14 +2710,6 @@ function closeExistingCodeModal() {
 }
 
 async function saveConversionSourceAttachment(fileName, code) {
-    if (code.trim().length > 30000) {
-        existingCodeStatus.textContent =
-            "This source code is too large for Xen to convert in one response. " +
-            "Adding credit will not increase this limit. No AI credit was used. " +
-            "Simplify the source or contact development@clickalgo.com for assistance.";
-        showOversizedSourceWarning();
-        return false;
-    }
     if (!currentProjectId) {
         currentProjectId = crypto.randomUUID();
     }
@@ -5335,7 +5328,7 @@ function applyProjectToWorkspace(project) {
     makeProjectModelAvailable(projectModel);
     const projectGeneration = modelGenerationForModel(projectModel);
     if (projectGeneration)
-        setModelGeneration(projectGeneration, true, false);
+        setModelGeneration(projectGeneration, false, false);
     else
         applyPreferredModelGeneration();
     modelSelect.value =
@@ -5532,10 +5525,14 @@ function applyCreditAvailability() {
 function restoreSelectedModel() {
     const savedModel = localStorage.getItem("nx_selected_model");
     let restoredModel = replaceLegacyModel(savedModel);
+    // Customers without a saved Settings choice start with the latest GPT family.
+    // Retired aliases still restore specifically to their compatibility replacement.
+    if (!localStorage.getItem(modelGenerationStorageKey) && restoredModel === savedModel)
+        restoredModel = modelForGeneration(restoredModel, "latest");
     makeProjectModelAvailable(restoredModel);
     const savedGeneration = modelGenerationForModel(restoredModel);
     if (savedGeneration)
-        setModelGeneration(savedGeneration, true, false);
+        setModelGeneration(savedGeneration, false, false);
     if (restoredModel &&
         [...modelSelect.options].some(option =>
             option.value === restoredModel && !option.disabled)) {
@@ -5553,7 +5550,7 @@ function restoreSelectedModel() {
 }
 
 function replaceLegacyModel(model) {
-    return legacyModelReplacements.get(model) || model;
+    return legacyModelReplacements.get(model?.toLowerCase()) || model;
 }
 
 function modelGenerationForModel(model) {

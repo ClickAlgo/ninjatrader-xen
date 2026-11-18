@@ -62,7 +62,8 @@ public sealed class ClaudeStreamingClient(
             ["system"] = systemPrompt,
             ["messages"] = messages
         };
-        if (model.Equals("claude-opus-5-5", StringComparison.OrdinalIgnoreCase))
+        if (model.Equals("claude-opus-5-5", StringComparison.OrdinalIgnoreCase) ||
+            model.Equals("claude-sonnet-5-5", StringComparison.OrdinalIgnoreCase))
         {
             body["thinking"] = new { type = "adaptive" };
             body["output_config"] = new { effort = "low" };

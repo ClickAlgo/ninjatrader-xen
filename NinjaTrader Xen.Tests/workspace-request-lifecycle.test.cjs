@@ -16,6 +16,28 @@ const code = 'namespace NinjaTrader.NinjaScript.Indicators { public class Exampl
 const assistantText = '```csharp\n' + code + '\n```';
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('pasted conversion source above 30,000 characters reaches server validation intact', async () => {
+    const indicator = '//@version=6\nindicator("Example")\n' + 'plot(close)\n'.repeat(2600);
+    const context = {
+        activeTask: 'convert-indicator', token: 'test-token',
+        currentProjectId: 'project-1', currentProjectPersisted: true,
+        crypto: { randomUUID: () => 'source-1' }, existingCodeStatus: {},
+        updateProjectTitle() {},
+        async fetch(url, request) {
+            assert.equal(url, '/api/projects/project-1/existing-code');
+            assert.equal(request.method, 'PUT');
+            const body = JSON.parse(request.body);
+            assert.equal(body.task, 'convert-indicator');
+            assert.equal(body.sources[0].code, indicator.trim());
+            return { ok: false, json: async () => ({ message: 'Server size limit reached.' }) };
+        }
+    };
+    vm.runInNewContext(section('async function saveConversionSourceAttachment(',
+        'async function saveExistingCodeAttachment('), context);
+    assert.equal(await context.saveConversionSourceAttachment('Example.pine', indicator.trim()), false);
+    assert.equal(context.existingCodeStatus.textContent, 'Server size limit reached.');
+});
+
 function modelSettings(saved = {}) {
     const html = fs.readFileSync(path.join(__dirname, '../wwwroot/workspace.html'), 'utf8')
         .split('<select id="modelSelect">')[1].split('</select>')[0].replace(/<!--[\s\S]*?-->/g, '');
@@ -30,14 +52,13 @@ function modelSettings(saved = {}) {
     }));
     const storage = new Map(Object.entries(saved));
     const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => code,
-        defaultModel: 'gpt-6-sol', modelGenerationStorageKey: 'nx_model_generation',
-        legacyModelReplacements: new Map([['gpt-5.3-codex', 'gpt-6-sol'], ['claude-opus-5', 'claude-opus-5-5']]),
+        modelGenerationStorageKey: 'nx_model_generation',
         localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
-        modelSelect: { value: 'gpt-6-sol', options, querySelectorAll(selector) {
+        modelSelect: { value: 'gpt-6.2-sol', options, querySelectorAll(selector) {
             return options.filter(o => o.hasAttribute(selector.slice(1, -1)));
         } }
     };
-    vm.runInNewContext(section('function restoreSelectedModel()', 'function openSettings()'), c);
+    vm.runInNewContext(section('const defaultModel =', 'const preflightRepairPromptPrefix =') + section('function restoreSelectedModel()', 'function openSettings()'), c);
     c.applyPreferredModelGeneration();
     c.restoreSelectedModel();
     return { c, storage, visible: () => options.filter(o => !o.hidden && !o.disabled).map(o => o.value) };
@@ -47,39 +68,50 @@ test('generation defaults, visibility, family switching and reload stay synchron
     for (const preference of [undefined, 'bad', 'established']) {
         const w = modelSettings(preference ? { nx_model_generation: preference } : {});
         assert.deepEqual(w.visible(), preference === 'established'
-            ? ['gpt-6-sol', 'claude-opus-5-5', 'gpt-5.6-luna']
-            : ['gpt-6.1-sol', 'claude-opus-5-5', 'gpt-6-luna']);
+            ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6.1-sol', 'gpt-5.6-luna']
+            : ['gpt-6.2-sol', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6-luna']);
         w.c.modelSelect.value = 'gpt-5.6-luna';
         w.c.setModelGeneration('latest', true);
         assert.equal(w.c.modelSelect.value, 'gpt-6-luna');
-        assert.deepEqual(w.visible(), ['gpt-6.1-sol', 'claude-opus-5-5', 'gpt-6-luna']);
+        assert.deepEqual(w.visible(), ['gpt-6.2-sol', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6-luna']);
         w.storage.set('nx_selected_model', w.c.modelSelect.value);
         assert.equal(modelSettings(Object.fromEntries(w.storage)).c.modelSelect.value, 'gpt-6-luna');
         w.c.setModelGeneration('established', true);
         assert.equal(w.c.modelSelect.value, 'gpt-5.6-luna');
-        w.c.modelSelect.value = 'gpt-6-sol';
+        w.c.modelSelect.value = 'gpt-6.1-sol';
         w.c.setModelGeneration('latest', true);
-        assert.equal(w.c.modelSelect.value, 'gpt-6.1-sol');
+        assert.equal(w.c.modelSelect.value, 'gpt-6.2-sol');
         w.c.modelSelect.value = 'claude-opus-5-5';
         w.c.setModelGeneration('established', true);
         assert.equal(w.c.modelSelect.value, 'claude-opus-5-5');
     }
 });
 
-test('valid saved versions survive reload and retired Codex resolves specifically to Sol 6', () => {
-    for (const model of ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
+test('saved selections survive reload and retired aliases resolve directly to Sol 6.1', () => {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
         const w = modelSettings({ nx_selected_model: model, nx_model_generation: 'latest' });
         assert.equal(w.c.modelSelect.value, model);
         assert.ok(w.visible().includes(model));
     }
-    const w = modelSettings({ nx_selected_model: 'gpt-5.3-codex', nx_model_generation: 'latest' });
-    assert.equal(w.c.modelSelect.value, 'gpt-6-sol');
-    assert.equal(w.storage.get('nx_selected_model'), 'gpt-6-sol');
-    assert.equal(w.storage.get('nx_model_generation'), 'established');
+    for (const alias of ['gpt-6-sol', 'gpt-5.3-codex', 'GPT-6-SOL']) {
+        const w = modelSettings({ nx_selected_model: alias, nx_model_generation: 'latest' });
+        assert.equal(w.c.modelSelect.value, 'gpt-6.1-sol');
+        assert.equal(w.storage.get('nx_selected_model'), 'gpt-6.1-sol');
+        assert.equal(w.storage.get('nx_model_generation'), 'latest');
+    }
+});
+
+test('new and existing customers without a Settings choice default to latest GPT models', () => {
+    for (const model of [undefined, 'gpt-6.1-sol', 'gpt-5.6-luna']) {
+        const w = modelSettings(model ? { nx_selected_model: model } : {});
+        assert.equal(w.c.modelSelect.value, model === 'gpt-5.6-luna' ? 'gpt-6-luna' : 'gpt-6.2-sol');
+        assert.equal(w.c.preferredModelGeneration(), 'latest');
+        assert.ok(w.visible().includes('claude-sonnet-5-5'));
+    }
 });
 
 test('compiler repair never changes selected model, including when an obsolete override is passed', () => {
-    for (const model of ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5']) {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
         let submitted = false;
         const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => 'uploaded source', generating: false, modelSelect: { value: model }, promptInput: {}, status: {},
             preflightRepairPromptPrefix: 'Repair', formatPreflightErrors: () => 'CS1000', updateClearInputButton() {},
@@ -92,13 +124,13 @@ test('compiler repair never changes selected model, including when an obsolete o
 });
 
 test('reopening projects synchronizes generation without rewriting the saved project model', () => {
-    for (const model of ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gpt-5.3-codex']) {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-5.3-codex', 'gpt-6-sol']) {
         const w = modelSettings({ nx_model_generation: 'latest' });
         w.c.project = { model };
         w.c.rememberSelectedModel = () => w.storage.set('nx_selected_model', w.c.modelSelect.value);
         w.c.updateModelCostBadge = w.c.updateImageUploadUi = w.c.updateProjectSizeWarning = () => {};
         vm.runInNewContext(section('    const projectModel = replaceLegacyModel(project.model);', '    messages.innerHTML = "";'), w.c);
-        const expected = model === 'gpt-5.3-codex' ? 'gpt-6-sol' : model;
+        const expected = ['gpt-5.3-codex', 'gpt-6-sol'].includes(model) ? 'gpt-6.1-sol' : model;
         assert.equal(w.c.modelSelect.value, expected);
         assert.ok(w.visible().includes(expected));
         assert.equal(w.c.project.model, model);
@@ -106,7 +138,7 @@ test('reopening projects synchronizes generation without rewriting the saved pro
     }
 });
 
-for (const model of ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5']) {
+for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
     test('repair chat and newly saved project use selected model: ' + model, async () => {
         const w = workspace({ repair: true, model });
         await w.submit();
@@ -415,7 +447,7 @@ function workspace(options = {}) {
         c[name] = element();
     c.promptInput.value = options.emptyPrompt ? '' : 'Build an indicator';
     c.buildProgress.hidden = true;
-    c.modelSelect.value = options.model || 'gpt-6-sol';
+    c.modelSelect.value = options.model || 'gpt-6.2-sol';
     for (const name of ['markBuildPlanPromptSent', 'clearPendingImage', 'clearAnalyzerExports',
         'updateClearInputButton', 'updateImageUploadUi', 'scrollMessagesToBottom',
         'addModelFeedbackControls', 'renderExistingCodeAttachments', 'updateHistoryButton',

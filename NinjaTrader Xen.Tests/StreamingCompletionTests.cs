@@ -11,6 +11,7 @@ public sealed class StreamingCompletionTests
     [Theory]
     [InlineData("gpt-6-sol")]
     [InlineData("gpt-6.1-sol")]
+    [InlineData("gpt-6.2-sol")]
     [InlineData("gpt-5.6-luna")]
     [InlineData("gpt-6-luna")]
     public async Task OpenAi_SelectedModelUsesResponsesPayloadAndReportedUsage(string model)
@@ -31,15 +32,17 @@ public sealed class StreamingCompletionTests
         AssertTerminal(Assert.Single(events), null!, false, 12, 34);
     }
 
-    [Fact]
-    public async Task Claude_Opus55UsesAdaptiveThinkingAtLowEffort()
+    [Theory]
+    [InlineData("claude-opus-5-5")]
+    [InlineData("claude-sonnet-5-5")]
+    public async Task Claude_CurrentModelsUseAdaptiveThinkingAtLowEffort(string model)
     {
         var factory = new StubFactory("data: {\"type\":\"message_stop\"}\n");
         var client = new ClaudeStreamingClient(
             factory, new ConfigurationBuilder().Build());
 
         await foreach (var _ in client.StreamAsync(
-            "claude-opus-5-5", "system", [], "prompt", null, 16000, default))
+            model, "system", [], "prompt", null, 16000, default))
         {
         }
 
@@ -49,6 +52,9 @@ public sealed class StreamingCompletionTests
         Assert.Equal("low",
             payload.RootElement.GetProperty("output_config").GetProperty("effort").GetString());
         Assert.Equal(16000, payload.RootElement.GetProperty("max_tokens").GetInt32());
+        foreach (var sampling in new[] { "temperature", "top_p", "top_k" })
+            Assert.False(payload.RootElement.TryGetProperty(sampling, out _));
+        Assert.True(client.SupportsImages(model));
     }
 
     [Fact]
@@ -74,6 +80,9 @@ public sealed class StreamingCompletionTests
     [InlineData("stop_sequence", false)]
     [InlineData("max_tokens", true)]
     [InlineData("refusal", true)]
+    [InlineData("model_context_window_exceeded", true)]
+    [InlineData("pause_turn", true)]
+    [InlineData("tool_use", true)]
     public async Task Claude_PreservesUsageAndStopReason(string reason, bool incomplete)
     {
         var stream = """
@@ -116,6 +125,38 @@ public sealed class StreamingCompletionTests
         var events = await Read("openai", stream);
 
         AssertTerminal(Assert.Single(events), null!, false, 12, 34);
+    }
+
+    [Theory]
+    [InlineData("data: {}\n", "stream_ended")]
+    [InlineData("data: {\"type\":\"response.failed\",\"response\":{}}\n", "provider_failed")]
+    [InlineData("data: {\"type\":\"response.refusal.done\"}\ndata: {\"type\":\"response.completed\",\"response\":{}}\n", "refusal")]
+    [InlineData("data: {\"type\":\"response.completed\",\"response\":{\"output\":[{\"content\":[{\"type\":\"refusal\"}]}]}}\n", "refusal")]
+    public async Task OpenAi_FailedRefusedOrMissingTerminalCannotSucceed(string stream, string reason)
+    {
+        var events = await Read("openai", stream);
+        AssertTerminal(events[^1], reason, true, 0, 0);
+    }
+
+    [Theory]
+    [InlineData("gpt-6-sol", "gpt-6.1-sol")]
+    [InlineData("gpt-5.3-codex", "gpt-6.1-sol")]
+    [InlineData("claude-opus-5", "claude-opus-5-5")]
+    [InlineData("gpt-6.2-sol", "gpt-6.2-sol")]
+    [InlineData("claude-sonnet-5-5", "claude-sonnet-5-5")]
+    public async Task Router_UsesCanonicalModelInProviderPayload(string model, string expected)
+    {
+        var factory = new StubFactory("data: [DONE]\n");
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["OpenAI:ApiKey"] = "test", ["Claude:ApiKey"] = "test"
+        }).Build();
+        var client = new AiStreamingClient([new OpenAiStreamingClient(factory, config), new ClaudeStreamingClient(factory, config)]);
+        Assert.True(client.IsConfigured(model));
+        Assert.True(client.SupportsImages(model));
+        await foreach (var _ in client.StreamAsync(model, "NinjaTrader prompt", [], "repair", null, 3000, default)) { }
+        using var payload = JsonDocument.Parse(factory.LastRequestBody!);
+        Assert.Equal(expected, payload.RootElement.GetProperty("model").GetString());
     }
 
     [Theory]

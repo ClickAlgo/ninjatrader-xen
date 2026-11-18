@@ -85,7 +85,8 @@ public sealed class ExistingCodeWorkflowTests
         Assert.Contains("if (isSourceAttachmentTask())\n            closeExistingCodeModal();", script);
         Assert.Contains("task !== \"convert-strategy\" && task !== \"convert-indicator\"", script);
         Assert.Contains("This file is too large. The maximum size is 512 KB.", script);
-        Assert.Contains("too large for Xen to convert in one response", script);
+        Assert.Contains("exceeds the 32 KB upload limit", script);
+        Assert.Contains("Paste the source into Share source code", script);
         Assert.Contains("return incomplete NinjaScript", script);
         Assert.Contains("convert each component separately", script);
         Assert.Contains("mailto:development@clickalgo.com", script);

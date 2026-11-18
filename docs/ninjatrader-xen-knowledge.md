@@ -93,7 +93,7 @@ Xen is instructed to preserve class names, public inputs, and unrelated working 
 4. Explain the original platform, important behaviour, and any required mappings in the composer. Select **Send**.
 5. Review the conversion notes, check the generated NinjaScript, and compare its behaviour with the original inside NinjaTrader.
 
-Conversion uploads accept `.cs`, `.txt`, `.mq4`, `.mq5`, and `.pine` readable source files. Uploads must be no larger than 32 KB; pasted conversion source has a separate maximum of 30,000 characters. Compiled binaries and Add-On archives do not replace readable source. An accepted upload does not guarantee that the converted output will fit in one response.
+Conversion uploads accept readable `.cs`, `.txt`, `.mq4`, `.mq5`, and `.pine` files up to 32 KB. For larger files, paste the readable source into **Share source code**. Compiled binaries and Add-On archives do not replace readable source. Xen checks whether the source is likely to fit in one response when you attach it, then checks the selected model and available credit when you submit the conversion.
 
 Supply the full logic and explain dependencies. The conversion workspace retains only one original source attachment, so do not assume an entire multi-file project or unavailable custom library is included. Resolve missing dependencies before relying on the result. Only provide source you have permission to use and modify.
 
@@ -215,7 +215,7 @@ AI responses have a maximum allowance of 32,000 output tokens, and a selected mo
 
 When a project approaches output capacity, the workspace can show a **Large project** warning. A change may require reproducing the whole source even when only one feature changes. Do not rely on a universal character cutoff for all rewrites.
 
-If Xen blocks a rewrite before generation and says **No AI credit was used**, that applies to the blocked request. A message about insufficient credit may be resolved by a top-up. A message about the model's complete-response capacity needs simpler requirements, a smaller source design, analysis without rewriting, or developer assistance. Buying more credit does not remove the technical limit. Conversion still has its separate 32 KB upload and 30,000-character source limits.
+If Xen blocks a rewrite before generation and says **No AI credit was used**, that applies to the blocked request. A message about insufficient credit may be resolved by a top-up. A message about the model's complete-response capacity needs simpler requirements, a smaller source design, analysis without rewriting, or developer assistance. Buying more credit does not remove the technical limit.
 
 If generation starts but stops early, the response may still consume credit. Do not treat partial code as an updated usable file. Xen keeps the last complete source and does not advance an incomplete Build Plan stage as finished.
 

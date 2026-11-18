@@ -26,7 +26,7 @@ The local implementation review covered:
 
 ### General project-size thresholds have changed
 
-The conversion guide still describes a 24,000-character advisory and a roughly 30,000-character general rewrite block. `ResponseLimits` now caps output at 32,000 tokens. `ChatEndpoints` estimates complete-rewrite capacity using source length, output allowance, framing and edit headroom; `loadProjectSizePolicy` and `updateProjectSizeWarning` use the server policy, with an advisory at 85% of estimated capacity. Model configuration and credit can lower capacity. The customer file therefore avoids those old universal character thresholds and explains the current dynamic limit. The separate conversion controls still enforce a 32 KB file-upload limit and a 30,000-character pasted-source cap; those are documented separately.
+The conversion guide still describes a 24,000-character advisory and a roughly 30,000-character general rewrite block. `ResponseLimits` now caps output at 32,000 tokens. `ChatEndpoints` estimates complete-rewrite capacity using source length, output allowance, framing and edit headroom. `loadProjectSizePolicy` and `updateProjectSizeWarning` use the server policy, with an advisory at 85% of estimated capacity. Model configuration and credit can lower capacity. Conversion file uploads have a 32 KB limit. Pasted conversion source is checked by the server using the same complete-response estimate as uploaded source.
 
 ### Prompt Builder answers and control names
 

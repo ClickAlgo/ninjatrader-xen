@@ -99,7 +99,7 @@
                     <span>Model Settings</span>
                 </button>
             </div>
-            <div class="workspace-build-version">Build v1.6.0-beta</div>
+            <div class="workspace-build-version">Build v1.8.0-beta</div>
         </aside>
 
         <section class="chat-panel">
@@ -115,25 +115,26 @@
                         <span id="modelCostBadge" class="model-cost-badge" hidden>LOW COST</span>
                     </span>
                     <select id="modelSelect">
-                        <option value="gpt-6-sol" data-model-generation="established"
-                                data-model-family="openai-sol" hidden disabled>
-                            GPT Sol 6
-                        </option>
-                        <option value="gpt-6.1-sol" data-model-generation="latest"
+                        <option value="gpt-6.2-sol" title="Recommended for NinjaScript development" data-model-generation="latest"
                                 data-model-family="openai-sol" selected>
-                            GPT Sol 6.1
+                            GPT Sol 6.2
                         </option>
                         <option value="claude-opus-5-5">Claude Opus 5.5</option>
-                        <option value="gpt-5.6-luna" data-model-generation="established"
-                                data-model-family="openai-luna" hidden disabled>
-                            GPT Luna 5.6
-                        </option>
+                        <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
                         <option value="gpt-6-luna" data-model-generation="latest"
                                 data-model-family="openai-luna">
                             GPT Luna 6
                         </option>
+                        <option value="gpt-6.1-sol" data-model-generation="established"
+                                data-model-family="openai-sol" hidden disabled>
+                            GPT Sol 6.1
+                        </option>
+                        <option value="gpt-5.6-luna" data-model-generation="established"
+                                data-model-family="openai-luna" hidden disabled>
+                            GPT Luna 5.6
+                        </option>
                         <option value="gpt-5.6-sol" data-model-family="openai-sol" data-project-only-model
-                                data-fallback-model="gpt-6-sol" hidden disabled>
+                                data-fallback-model="gpt-6.1-sol" hidden disabled>
                             GPT Sol 5.6
                         </option>
                         <option value="claude-sonnet-4-6" data-project-only-model
@@ -313,19 +314,18 @@
             <form id="settingsForm" class="settings-form">
                 <fieldset class="settings-group">
                     <legend class="settings-accessible-label">AI model selector</legend>
-                    <p>Choose which model versions appear in the Model dropdown.</p>
+                    <p>Choose the GPT models shown in the Model dropdown. Claude options remain available with either choice.</p>
                     <label class="settings-choice">
                         <input type="radio" name="modelGeneration" value="latest" checked>
                         <span>
                             <strong>Latest models</strong>
-                            <small>Upgrade to GPT Sol 6.1 and GPT Luna 6.</small>
                         </span>
                     </label>
                     <label class="settings-choice">
                         <input type="radio" name="modelGeneration" value="established">
                         <span>
-                            <strong>Previous models</strong>
-                            <small>Use GPT Sol 6 and GPT Luna 5.6.</small>
+                            <strong>GPT Sol 6.1 and GPT Luna 5.6</strong>
+                            <small>Restore these legacy GPT models.</small>
                         </span>
                     </label>
                 </fieldset>
@@ -590,7 +590,7 @@
         </section>
     </div>
 
-    <script src="/js/workspace.js?v=1.1.60"></script>
+    <script src="/js/workspace.js?v=1.1.62"></script>
 
     <!-- Elfsight AI Chatbot | cTrader Xen -->
     <style>

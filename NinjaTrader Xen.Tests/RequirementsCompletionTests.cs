@@ -1,0 +1,65 @@
+using System.Runtime.CompilerServices;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.FileProviders;
+using NinjaTrader_Xen.Models;
+using NinjaTrader_Xen.Services;
+
+namespace NinjaTrader_Xen.Tests;
+
+public sealed class RequirementsCompletionTests
+{
+    [Theory]
+    [InlineData("max_tokens")]
+    [InlineData("model_context_window_exceeded")]
+    [InlineData("refusal")]
+    [InlineData("stream_ended")]
+    public async Task PartialReportCannotBeReturnedAsCompleted(string reason)
+    {
+        var service = CreateService(reason);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.ValidateAsync(Request, default));
+    }
+
+    [Fact]
+    public async Task CompleteReportRetainsReportedUsage()
+    {
+        var report = await CreateService(null).ValidateAsync(Request, default);
+        Assert.Equal("Requirements report", report.Message);
+        Assert.Equal(123, report.InputTokens);
+        Assert.Equal(45, report.OutputTokens);
+    }
+
+    private static readonly RequirementsValidationRequest Request =
+        new("SMA crossover", "source", "build-strategy", "claude-sonnet-5-5", null);
+
+    private static RequirementsValidationService CreateService(string? reason,
+        [CallerFilePath] string source = "") => new(
+            new AiStreamingClient([new ReportProvider(reason)]),
+            new TestEnvironment { ContentRootPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "..")) });
+
+    private sealed class ReportProvider(string? reason) : IAiStreamingProvider
+    {
+        public string DisplayName => "Test";
+        public bool IsConfigured => true;
+        public bool Supports(string model) => true;
+        public bool SupportsImages(string model) => false;
+        public async IAsyncEnumerable<AiStreamEvent> StreamAsync(string model, string systemPrompt,
+            IReadOnlyList<ChatTurn> history, string prompt, AiImage? image, int maximumOutputTokens,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            await Task.CompletedTask;
+            yield return new AiStreamEvent("Requirements report", 0, 0, false);
+            if (reason != "stream_ended")
+                yield return new AiStreamEvent(null, 123, 45, true, reason, reason is not null);
+        }
+    }
+
+    private sealed class TestEnvironment : IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Test";
+        public string EnvironmentName { get; set; } = "Test";
+        public string ContentRootPath { get; set; } = "";
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+        public string WebRootPath { get; set; } = "";
+        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}

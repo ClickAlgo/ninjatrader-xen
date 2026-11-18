@@ -33,10 +33,11 @@ public static class ChatEndpoints
     private static readonly HashSet<string> AllowedModels =
         new(StringComparer.OrdinalIgnoreCase)
         {
+            "gpt-6.2-sol",
+            "claude-sonnet-5-5",
             "gpt-6.1-sol",
             "gpt-5.6-sol",
             "gpt-5.6-luna",
-            "gpt-6-sol",
             "gpt-6-luna",
             "claude-sonnet-4-6",
             "claude-opus-5-5",
@@ -115,8 +116,7 @@ public static class ChatEndpoints
             return;
         }
 
-        if (string.Equals(request.Model, "gpt-5.3-codex", StringComparison.OrdinalIgnoreCase))
-            request = request with { Model = "gpt-6-sol" };
+        request = request with { Model = ModelCompatibility.Resolve(request.Model) };
 
         if (!AllowedModels.Contains(request.Model))
         {
@@ -493,6 +493,10 @@ public static class ChatEndpoints
                 var incompleteMessage = stopReason is "max_tokens" or "max_output_tokens" or "length"
                     ? "The response reached its output limit. Your last complete code was kept. " +
                       "Simplify the requested changes or seek developer assistance rather than repeating the same request."
+                    : stopReason is "model_context_window_exceeded" or "context_length_exceeded"
+                    ? "The response reached the model's context limit. Your last complete code was kept. Reduce the project context before retrying."
+                    : stopReason is "refusal" or "content_filter"
+                    ? "The provider declined this request. Your last complete code was kept. Review and rephrase the request."
                     : "The response stopped before finishing. Please retry your request.";
                 logger.LogWarning(
                     "Incomplete AI response for {ProjectId}: model {Model}, reason {StopReason}, allowance {MaximumOutputTokens}, output {OutputTokens}.",

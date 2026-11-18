@@ -10,7 +10,7 @@ public sealed class ModelSelectorTests
     public void ModelDropdown_UsesGenerationSettingsWithoutExtraVisibleOptions()
     {
         var root = GetProjectRoot();
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
         var script = File.ReadAllText(Path.Combine(root, "wwwroot", "js", "workspace.js"));
 
         Assert.DoesNotContain("<optgroup", html);
@@ -18,12 +18,12 @@ public sealed class ModelSelectorTests
         Assert.Contains("id=\"settingsButton\"", html);
         Assert.Contains("value=\"latest\" checked", html);
         Assert.Contains("value=\"established\"", html);
-        Assert.Contains("data-model-family=\"openai-sol\" selected>GPT Sol 6.1", html);
-        Assert.Contains("data-model-family=\"openai-luna\">GPT Luna 6", html);
+        Assert.Contains("data-model-family=\"openai-sol\" selected>\n                            GPT Sol 6.2", html);
+        Assert.Contains("data-model-family=\"openai-luna\">\n                            GPT Luna 6", html);
         Assert.Contains("<legend class=\"settings-accessible-label\">AI model selector</legend>", html);
         Assert.Contains("Latest models", html);
-        Assert.Contains("Previous models", html);
-        Assert.Contains("Choose which model versions appear in the Model dropdown.", html);
+        Assert.Contains("GPT Sol 6.1 and GPT Luna 5.6", html);
+        Assert.Contains("Choose the GPT models shown in the Model dropdown. Claude options remain available with either choice.", html);
         Assert.Contains("Update model selector", html);
         Assert.Contains("const modelGenerationStorageKey = \"nx_model_generation\";", script);
         Assert.Contains(
@@ -39,7 +39,7 @@ public sealed class ModelSelectorTests
     public void ModelDropdown_ShowsLunaAndKeepsKimiHidden()
     {
         var root = GetProjectRoot();
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
 
         Assert.Contains("value=\"gpt-5.6-luna\"", html);
         Assert.DoesNotContain("value=\"kimi-k2.7-code\"", html);
@@ -49,12 +49,12 @@ public sealed class ModelSelectorTests
     public void ModelDropdown_HidesSonnetButPreservesSavedProjectCompatibility()
     {
         var root = GetProjectRoot();
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
         var script = File.ReadAllText(Path.Combine(root, "wwwroot", "js", "workspace.js"));
         var chatEndpoint = File.ReadAllText(Path.Combine(root, "Endpoints", "ChatEndpoints.cs"));
 
         Assert.Contains("value=\"claude-sonnet-4-6\" data-project-only-model", html);
-        Assert.Contains("hidden disabled>Claude Sonnet 4.6", html);
+        Assert.Contains("hidden disabled>\n                            Claude Sonnet 4.6", html);
         Assert.Contains("makeProjectModelAvailable(projectModel);", script);
         Assert.Contains("resetProjectOnlyModels();", script);
         Assert.Contains("\"claude-sonnet-4-6\"", chatEndpoint);
@@ -64,7 +64,7 @@ public sealed class ModelSelectorTests
     public void ModelDropdown_ReplacesOpus5WithOpus55()
     {
         var root = GetProjectRoot();
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
         var settings = File.ReadAllText(Path.Combine(root, "chatsettings.json"));
         var script = File.ReadAllText(Path.Combine(root, "wwwroot", "js", "workspace.js"));
 
@@ -87,9 +87,9 @@ public sealed class ModelSelectorTests
     public void ModelDropdown_PreservesConfiguredModelOrder()
     {
         var root = GetProjectRoot();
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
 
-        var solIndex = html.IndexOf("value=\"gpt-6-sol\"", StringComparison.Ordinal);
+        var solIndex = html.IndexOf("value=\"gpt-6.2-sol\"", StringComparison.Ordinal);
         var lunaIndex = html.IndexOf("value=\"gpt-5.6-luna\"", StringComparison.Ordinal);
         var opusIndex = html.IndexOf("value=\"claude-opus-5-5\"", StringComparison.Ordinal);
 
@@ -107,10 +107,10 @@ public sealed class ModelSelectorTests
             "wwwroot",
             "js",
             "workspace.js"));
-        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html"));
+        var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
 
-        Assert.Contains("const defaultModel = \"gpt-6-sol\";", script);
-        Assert.Contains("data-model-family=\"openai-sol\" selected>GPT Sol 6.1", html);
+        Assert.Contains("const defaultModel = \"gpt-6.2-sol\";", script);
+        Assert.Contains("data-model-family=\"openai-sol\" selected>\n                            GPT Sol 6.2", html);
         Assert.Contains("localStorage.getItem(\"nx_selected_model\")", script);
         Assert.Contains("modelGenerationForModel(projectModel)", script);
         Assert.Contains(
@@ -171,7 +171,7 @@ public sealed class ModelSelectorTests
         Assert.Equal(0.10m, models.GetProperty("gpt-6-luna").GetProperty("InputPer1M").GetDecimal());
         Assert.Equal(0.50m, models.GetProperty("gpt-6-luna").GetProperty("OutputPer1M").GetDecimal());
 
-        foreach (var model in new[] { "gpt-6-sol", "gpt-6.1-sol", "gpt-6-luna" })
+        foreach (var model in new[] { "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "claude-sonnet-5-5" })
         {
             Assert.Contains($"\"{model}\"", chatEndpoint);
             Assert.Contains($"\"{model}\"", requirementsEndpoint);
@@ -181,6 +181,8 @@ public sealed class ModelSelectorTests
     [Theory]
     [InlineData("gpt-6-sol", 0.045)]
     [InlineData("gpt-6.1-sol", 0.045)]
+    [InlineData("gpt-6.2-sol", 0.045)]
+    [InlineData("claude-sonnet-5-5", 0.045)]
     [InlineData("gpt-5.6-luna", 0.00525)]
     [InlineData("gpt-6-luna", 0.00225)]
     [InlineData("claude-opus-5-5", 0.09)]
@@ -194,9 +196,35 @@ public sealed class ModelSelectorTests
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
             Assert.Equal((decimal)expected, (decimal)calculate.Invoke(null, [config, model, 1000, 1000])!);
             var source = File.ReadAllText(Path.Combine(GetProjectRoot(), "Endpoints", endpoint.Name + ".cs"));
-            Assert.Contains("request = request with { Model = \"gpt-6-sol\" };", source);
+            Assert.Contains("request = request with { Model = ModelCompatibility.Resolve(request.Model) };", source);
         }
     }
+
+    [Fact]
+    public void NewModels_PreserveHistoricalPricingAndCopyAllSol61Rates()
+    {
+        using var config = JsonDocument.Parse(File.ReadAllText(Path.Combine(GetProjectRoot(), "chatsettings.json")));
+        var models = config.RootElement.GetProperty("Pricing").GetProperty("Models");
+        Assert.Equal(models.GetProperty("gpt-6.1-sol").ToString(), models.GetProperty("gpt-6.2-sol").ToString());
+        Assert.Equal(0.20m, models.GetProperty("gpt-6-sol").GetProperty("CachedInputPer1M").GetDecimal());
+        Assert.Equal(2m, models.GetProperty("claude-sonnet-5-5").GetProperty("InputPer1M").GetDecimal());
+        Assert.Equal(10m, models.GetProperty("claude-sonnet-5-5").GetProperty("OutputPer1M").GetDecimal());
+        var html = File.ReadAllText(Path.Combine(GetProjectRoot(), "wwwroot", "workspace.html"));
+        Assert.Contains("<option value=\"claude-sonnet-5-5\">Claude Sonnet 5.5</option>", html);
+        Assert.DoesNotContain("value=\"gpt-6-sol\"", html);
+        Assert.DoesNotContain("Upgrade to", html);
+        Assert.Contains("Restore these legacy GPT models.", html);
+    }
+
+    [Theory]
+    [InlineData("gpt-6-sol", "gpt-6.1-sol")]
+    [InlineData("GPT-6-SOL", "gpt-6.1-sol")]
+    [InlineData("gpt-5.3-codex", "gpt-6.1-sol")]
+    [InlineData("claude-opus-5", "claude-opus-5-5")]
+    [InlineData("gpt-5.6-sol", "gpt-5.6-sol")]
+    [InlineData("claude-sonnet-4-6", "claude-sonnet-4-6")]
+    public void RequestAliases_ResolveDirectly(string oldModel, string expected) =>
+        Assert.Equal(expected, NinjaTrader_Xen.Services.ModelCompatibility.Resolve(oldModel));
 
     private static string GetProjectRoot(
         [CallerFilePath] string sourceFile = "") =>

@@ -22,6 +22,7 @@ public sealed class OpenAiStreamingClient(
         model.Equals("gpt-5.6-luna", StringComparison.OrdinalIgnoreCase) ||
         model.Equals("gpt-6-sol", StringComparison.OrdinalIgnoreCase) ||
         model.Equals("gpt-6.1-sol", StringComparison.OrdinalIgnoreCase) ||
+        model.Equals("gpt-6.2-sol", StringComparison.OrdinalIgnoreCase) ||
         model.Equals("gpt-6-luna", StringComparison.OrdinalIgnoreCase);
 
     public async IAsyncEnumerable<AiStreamEvent> StreamAsync(
@@ -88,6 +89,8 @@ public sealed class OpenAiStreamingClient(
         };
 
         using var response = await SendAsync(body, cancellationToken);
+        var terminalReceived = false;
+        var refused = false;
         await foreach (var payload in StreamingJson.ReadSse(
             response,
             cancellationToken))
@@ -96,6 +99,8 @@ public sealed class OpenAiStreamingClient(
                 continue;
 
             var type = typeProperty.GetString();
+            if (type is "response.refusal.delta" or "response.refusal.done")
+                refused = true;
             if (type == "response.output_text.delta" &&
                 payload.TryGetProperty("delta", out var deltaProperty))
             {
@@ -103,7 +108,7 @@ public sealed class OpenAiStreamingClient(
                 if (!string.IsNullOrEmpty(delta))
                     yield return new AiStreamEvent(delta, 0, 0, false);
             }
-            else if (type is "response.completed" or "response.incomplete" &&
+            else if (type is "response.completed" or "response.incomplete" or "response.failed" &&
                      payload.TryGetProperty("response", out var completed))
             {
                 var inputTokens = 0;
@@ -114,8 +119,14 @@ public sealed class OpenAiStreamingClient(
                     outputTokens = StreamingJson.ReadInt(usage, "output_tokens");
                 }
 
-                var incomplete = type == "response.incomplete";
-                string? stopReason = null;
+                terminalReceived = true;
+                if (completed.TryGetProperty("output", out var output) && output.ValueKind == JsonValueKind.Array)
+                    refused |= output.EnumerateArray().Any(item =>
+                        item.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array &&
+                        content.EnumerateArray().Any(block => block.TryGetProperty("type", out var blockType) &&
+                            blockType.GetString() == "refusal"));
+                var incomplete = type != "response.completed" || refused;
+                string? stopReason = refused ? "refusal" : type == "response.failed" ? "provider_failed" : null;
                 if (incomplete &&
                     completed.TryGetProperty("incomplete_details", out var details) &&
                     details.ValueKind == JsonValueKind.Object &&
@@ -133,6 +144,8 @@ public sealed class OpenAiStreamingClient(
                     incomplete);
             }
         }
+        if (!terminalReceived)
+            yield return new AiStreamEvent(null, 0, 0, true, "stream_ended", true);
     }
 
     private async Task<HttpResponseMessage> SendAsync(

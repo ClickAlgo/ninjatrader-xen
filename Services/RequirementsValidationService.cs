@@ -37,6 +37,8 @@ public sealed class RequirementsValidationService(
             var response = new StringBuilder();
             var inputTokens = 0;
             var outputTokens = 0;
+            var terminalReceived = false;
+            var incomplete = false;
             await foreach (var streamEvent in aiClient.StreamAsync(
                 request.Model,
                 "You are a NinjaTrader 8 NinjaScript requirements auditor.",
@@ -50,10 +52,16 @@ public sealed class RequirementsValidationService(
                     response.Append(streamEvent.Delta);
                 if (streamEvent.Completed)
                 {
+                    terminalReceived = true;
+                    incomplete |= streamEvent.Incomplete;
                     inputTokens = streamEvent.InputTokens;
                     outputTokens = streamEvent.OutputTokens;
                 }
             }
+
+            if (!terminalReceived || incomplete)
+                throw new InvalidOperationException(
+                    "Requirements verification stopped before completing. Your existing code was kept.");
 
             if (response.Length == 0)
                 continue;

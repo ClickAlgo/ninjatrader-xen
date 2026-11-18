@@ -23,10 +23,11 @@ public static class RequirementsEndpoints
     private static readonly HashSet<string> AllowedModels =
         new(StringComparer.OrdinalIgnoreCase)
         {
+            "gpt-6.2-sol",
+            "claude-sonnet-5-5",
             "gpt-6.1-sol",
             "gpt-5.6-sol",
             "gpt-5.6-luna",
-            "gpt-6-sol",
             "gpt-6-luna",
             "claude-sonnet-4-6",
             "claude-opus-5-5",
@@ -76,8 +77,7 @@ public static class RequirementsEndpoints
         }
         if (!AllowedTasks.Contains(request.Task))
             return Results.BadRequest(new { message = "Select a valid NinjaTrader task." });
-        if (string.Equals(request.Model, "gpt-5.3-codex", StringComparison.OrdinalIgnoreCase))
-            request = request with { Model = "gpt-6-sol" };
+        request = request with { Model = ModelCompatibility.Resolve(request.Model) };
 
         if (!AllowedModels.Contains(request.Model))
             return Results.BadRequest(new { message = "Select a supported AI model." });
