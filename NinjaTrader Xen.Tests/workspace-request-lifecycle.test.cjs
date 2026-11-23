@@ -596,7 +596,7 @@ test('explicit cancellation during chat retains the existing rollback behavior',
 });
 
 for (const heading of ['NinjaTrader Preflight Build', 'NinjaTrader Build Check', 'NinjaTrader Add-On Built']) {
-    test(`${heading}: saved success remains eligible for download and renders current wording`, () => {
+    test(`${heading}: saved success remains eligible for download and renders current wording`, async () => {
         const report = `# ${heading}\n\n## Build passed\n\nOld report wording`;
         const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => code,
             history: [{ role: 'assistant', content: assistantText }, { role: 'assistant', content: report }],
@@ -606,6 +606,7 @@ for (const heading of ['NinjaTrader Preflight Build', 'NinjaTrader Build Check',
                 createElement() {
                     return Object.assign(element(), {
                         children: [], closest: () => null,
+                        addEventListener(name, handler) { this[name] = handler; },
                         append(...children) { this.children.push(...children); },
                         appendChild(child) { this.children.push(child); }
                     });
@@ -631,6 +632,7 @@ for (const heading of ['NinjaTrader Preflight Build', 'NinjaTrader Build Check',
             'Xen successfully compiled the source against the installed NinjaTrader assemblies. No build errors were found.');
         assert.equal(container.children[2].textContent,
             'The add-on is ready to download and install in NinjaTrader. Compile and test there to verify local dependencies and runtime behaviour.');
+        assert.equal(container.children.length, 3); // Build confirmation has no duplicate download action.
         const failed = { role: 'assistant', content: '# NinjaTrader Add-On Build\n\n## Build failed' };
         c.history.push(failed);
         assert.equal(c.hasSuccessfulBuildForCode(code), false);

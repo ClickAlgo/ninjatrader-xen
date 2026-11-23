@@ -1264,6 +1264,7 @@
     --surface-raised: #252525;
     --border: #323232;
     --border-strong: #414141;
+    --button-border: #777777;
     --text: #e8e8e8;
     --muted: #969696;
     --primary: #f04416;
@@ -1321,7 +1322,7 @@ a {
     align-items: center;
     justify-content: center;
     padding: 0 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--button-border);
     border-radius: 3px;
     color: var(--text);
     background: transparent;
@@ -1336,7 +1337,7 @@ a {
 }
 
 .button.primary {
-    border-color: transparent;
+    border-color: var(--primary-bright);
     background: var(--primary);
 }
 
@@ -2724,7 +2725,9 @@ html[data-theme="light"] .analyzer-export-guide:focus-visible {
 }
 
 .task-buttons {
-    gap: 0;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 12px;
 }
 
 .workspace-build-version {
@@ -2969,8 +2972,54 @@ html:not([data-theme="light"]) .workspace-header-actions .button:not(.topup-butt
 }
 
 .task-button {
-    gap: 6px;
-    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-bottom-color: var(--border);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.task-button .task-icon {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--muted);
+}
+
+.task-button:hover,
+.task-button.active {
+    border-color: var(--border-strong);
+}
+
+.task-button.active {
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.task-button.active .task-icon {
+    color: var(--primary-bright);
+}
+
+.task-button:hover:not(.active) {
+    border-color: var(--button-border);
+    background: var(--surface-raised);
+}
+
+.task-button:hover .task-icon {
+    color: var(--primary-bright);
+}
+
+.task-button:focus-visible {
+    outline: 2px solid var(--primary-bright);
+    outline-offset: -3px;
 }
 
 .task-button strong {
@@ -3825,10 +3874,190 @@ html:not([data-theme="light"]) #projectsModal .project-actions button:not(.open)
     }
 }
 /* Integrated prompt review and clarification */
+.addon-utility-dialog {
+    overflow-y: auto;
+}
+
+.addon-utility-dialog .feedback-actions {
+    flex-wrap: wrap;
+}
+
+.addon-utility-dialog input[type="file"] {
+    max-width: 100%;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+}
+
+.addon-utility-dialog input[type="file"]::file-selector-button {
+    min-height: 40px;
+    margin-right: 12px;
+    padding: 0 18px;
+    border: 1px solid var(--button-border);
+    border-radius: 4px;
+    color: var(--text);
+    background: var(--surface-raised);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.addon-utility-dialog input[type="file"]:hover:not(:disabled)::file-selector-button {
+    border-color: var(--primary-bright);
+    background: var(--surface-soft);
+}
+
+.addon-utility-dialog input[type="file"]:focus-visible {
+    outline: 2px solid var(--primary-bright);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.addon-utility-dialog input[type="file"]:disabled::file-selector-button {
+    opacity: .55;
+    cursor: wait;
+}
+
+.addon-utility-dialog .addon-utility-help,
+#addonUtilityReady {
+    margin: 0;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.addon-utility-dialog #addonUtilityDescription,
+#addonUtilityDetected {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.addon-utility-guide {
+    width: fit-content;
+    color: var(--primary-bright);
+    font-size: 13px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+html[data-theme="light"] .addon-utility-guide {
+    color: #a92e18;
+}
+
+#addonUtilityDetected:empty,
+#addonUtilityStatus:empty,
+#addonUtilityGuide[hidden],
+#createAddonUtilityButton[hidden] {
+    display: none;
+}
+
+#addonUtilityStatus {
+    position: relative;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--button-border);
+    border-radius: 6px;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+#addonUtilityStatus[data-state="busy"] {
+    padding-left: 46px;
+}
+
+#addonUtilityStatus[data-state="busy"]::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 16px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--button-border);
+    border-top-color: var(--primary-bright);
+    border-radius: 50%;
+    animation: addon-utility-spin .8s linear infinite;
+}
+
+#addonUtilityStatus[data-state="success"] {
+    border-color: #64c66e;
+    border-left-width: 4px;
+}
+
+#addonUtilityStatus[data-state="error"] {
+    color: var(--text);
+    border-color: var(--danger);
+    border-left-width: 4px;
+}
+
+#addonUtilityStatus[data-state="warning"] {
+    padding-left: 46px;
+    border-color: #d5a240;
+    border-left-width: 4px;
+    background: #302719;
+    color: #fff0ce;
+    max-height: none;
+}
+
+#addonUtilityStatus[data-state="warning"]::before {
+    content: "!";
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+html[data-theme="light"] #addonUtilityStatus[data-state="warning"] {
+    color: #66430a;
+    background: #fff5df;
+    border-color: #a8761d;
+}
+
+@keyframes addon-utility-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #addonUtilityStatus[data-state="busy"]::before {
+        animation: none;
+    }
+}
+
+#addonUtilityCode {
+    font-family: monospace;
+}
+
+#downloadAddonUtilityButton[hidden] {
+    display: none;
+}
+
+html[data-theme="light"] .addon-utility-dialog .feedback-field > span {
+    color: #333;
+}
+
+html[data-theme="light"] .addon-utility-dialog textarea {
+    background: #fff;
+    color: #222;
+    border-color: #ccc;
+}
+
 .prompt-builder-dialog {
     width: min(720px, calc(100vw - 32px));
     max-height: min(820px, calc(100vh - 32px));
-    border: 1px solid #3a3a3a;
+    border: 1px solid #635c5c;
     border-radius: 12px;
     background: #181818;
     box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
@@ -4400,6 +4629,7 @@ html:not([data-theme="light"]) #projectsModal .project-actions button:not(.open)
 
 /* Workspace feedback and problem reporting */
 .workspace-support {
+    flex: 0 0 auto;
     margin-top: auto;
     padding: 16px 18px 14px;
     border-top: 1px solid var(--border);
@@ -4408,6 +4638,10 @@ html:not([data-theme="light"]) #projectsModal .project-actions button:not(.open)
 .workspace-support .eyebrow {
     margin: 0 0 10px;
     font-size: 9px;
+}
+
+.workspace-support-link + .eyebrow {
+    margin-top: 20px;
 }
 
 .workspace-support-link {
@@ -4506,6 +4740,7 @@ html[data-theme="light"] {
     --surface-raised: #e8edf1;
     --border: #cbd2d9;
     --border-strong: #aeb8c2;
+    --button-border: #8794a0;
     --text: #18212a;
     --muted: #52606d;
 }
@@ -4526,18 +4761,17 @@ html[data-theme="light"] .task-panel {
 }
 
 html[data-theme="light"] .task-button {
-    border-bottom-color: #dfe3e8;
+    border-color: transparent;
+    border-bottom-color: #cbd2d9;
 }
 
-html[data-theme="light"] .task-button:hover {
-    border-color: #cbd2d9;
-    border-left-color: var(--primary);
+html[data-theme="light"] .task-button:hover:not(.active) {
+    border-color: var(--button-border);
     background: #ffffff;
 }
 
 html[data-theme="light"] .task-button.active {
     border-color: #c5cdd5;
-    border-left-color: var(--primary);
     color: var(--text);
     background:
         linear-gradient(90deg, rgba(240, 68, 22, .15), rgba(240, 68, 22, .035) 72%),

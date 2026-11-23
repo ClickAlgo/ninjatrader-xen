@@ -5,8 +5,8 @@ if (!token)
 const taskNames = {
     "build-strategy": "Build Strategy",
     "build-indicator": "Build Indicator",
-    "existing-strategy": "Existing Strategy",
-    "existing-indicator": "Existing Indicator",
+    "existing-strategy": "Edit Strategy",
+    "existing-indicator": "Edit Indicator",
     "convert-strategy": "Convert Strategy",
     "convert-indicator": "Convert Indicator",
     "analyse-backtest": "Analyse Backtest"
@@ -2297,8 +2297,8 @@ function redirectMismatchedExistingSource(source, fileName = "") {
 
     const typeLabel = sourceType === "strategy" ? "Strategy" : "Indicator";
     const taskLabel = sourceType === "strategy"
-        ? "Existing Strategy"
-        : "Existing Indicator";
+        ? "Edit Strategy"
+        : "Edit Indicator";
     const sourceLabel = fileName ? `${fileName} is` : "This source is";
     const message =
         `${sourceLabel} a NinjaTrader ${typeLabel}. ` +
