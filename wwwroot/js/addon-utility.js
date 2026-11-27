@@ -20,10 +20,16 @@
     function identify(source) {
         if (!source.trim()) throw new Error("Upload or paste your complete NinjaScript source.");
         if (source.length > 500_000) throw new Error("The source exceeds 500,000 characters. Please use a smaller, self-contained script.");
+        const unsupported = unsupportedNinjaScriptType(source);
+        if (unsupported) {
+            const error = new Error(`${unsupported} scripts are not supported by this utility.\n${unsupportedNinjaScriptGuidance(unsupported)}`);
+            error.unsupportedType = unsupported;
+            throw error;
+        }
         // Ignore comments and string literals when detecting public script classes.
         const syntax = source.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " ");
         const classes = [...syntax.matchAll(/\bpublic\s+(?:(?:sealed|partial|abstract)\s+)*class\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:[A-Za-z_][A-Za-z0-9_.]*\.)?(Strategy|Indicator)\b/g)];
-        if (classes.length !== 1) throw new Error("Provide one public NinjaTrader 8 strategy or indicator class in a single source file.");
+        if (classes.length !== 1) throw new Error("Create Add-On supports one public NinjaTrader 8 indicator or strategy class in a single source file. Share Services and other NinjaScript types cannot be packaged here.");
         const [, name, type] = classes[0];
         const folder = type === "Strategy" ? "Strategies" : "Indicators";
         if (!new RegExp(`\\bnamespace\\s+NinjaTrader\\.NinjaScript\\.${folder}\\b`).test(syntax))
@@ -35,6 +41,17 @@
         status.textContent = text;
         status.classList.toggle("error", error);
         status.setAttribute("data-state", error ? "error" : state);
+    }
+
+    function showSourceIssue(error) {
+        if (error.unsupportedType) {
+            detected.textContent = `Detected: ${error.unsupportedType}`;
+            message(error.message, false, "warning");
+            create.hidden = true;
+            guide.hidden = true;
+        } else {
+            message(error.message, true);
+        }
     }
 
     function invalidate() {
@@ -58,7 +75,8 @@
             const script = identify(code.value);
             detected.textContent = `${script.type}: ${script.name}`;
         } catch (error) {
-            detected.textContent = code.value.trim() ? error.message : "";
+            if (error.unsupportedType) showSourceIssue(error);
+            else detected.textContent = code.value.trim() ? error.message : "";
         }
     }
 
@@ -115,7 +133,7 @@
             code.value = text;
             invalidate();
             try { identify(text); }
-            catch (error) { message(error.message, true); }
+            catch (error) { showSourceIssue(error); }
         } catch (error) {
             if (revision === version) message(error.message || "The file could not be read.", true);
         } finally {
@@ -150,7 +168,7 @@
         invalidate();
         let script;
         try { script = identify(code.value); }
-        catch (error) { message(error.message, true); return; }
+        catch (error) { showSourceIssue(error); return; }
         const version = revision;
         const operation = new AbortController();
         controller = operation;
@@ -167,10 +185,19 @@
             if (revision !== version) return;
             if (!result.success) {
                 const errors = Array.isArray(result.errors) ? result.errors : [];
+                const dependencies = errors.filter(isMissingAssemblyDiagnostic);
+                if (dependencies.length) {
+                    const taskName = script.type === "Indicator" ? "Existing Indicator" : "Existing Strategy";
+                    message(`Assembly reference required\n${missingAssemblyGuidance(dependencies, payload.code)}\nTo review or edit this ${script.type.toLowerCase()}, close this window and use the ${taskName} task.`, false, "warning");
+                    create.hidden = true;
+                    guide.hidden = true;
+                    get("cancelAddonUtilityButton").focus();
+                    return;
+                }
                 const repairable = errors.length > 0 && errors.every(error =>
                     /^(?:CS\d+|NTX\d+)$/.test(error.code || "") && Boolean(error.line));
                 if (repairable) {
-                    const taskName = script.type === "Indicator" ? "Edit Indicator" : "Edit Strategy";
+                    const taskName = script.type === "Indicator" ? "Existing Indicator" : "Existing Strategy";
                     message(`Code errors found\nYour Add-On cannot be created yet. Close this window and share your source code with the ${taskName} task in Xen to fix the errors.`, false, "warning");
                     create.hidden = true;
                     guide.hidden = true;

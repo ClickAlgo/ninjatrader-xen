@@ -199,7 +199,7 @@ public static class PreflightBuildEndpoints
                     : result.Errors.Count > 0 && result.Errors.All(error =>
                         error.Line.HasValue && (error.Code.StartsWith("CS", StringComparison.Ordinal) ||
                                                 error.Code.StartsWith("NTX", StringComparison.Ordinal)))
-                        ? "Source checks failed. Review the diagnostics and fix the reported errors."
+                        ? "Build checks did not pass. Review the diagnostics for code errors or missing assembly references."
                         : "The compiler infrastructure could not complete the check. Retry the check; automatic source repair is unavailable."
             });
         }

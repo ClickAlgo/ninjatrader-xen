@@ -5,8 +5,8 @@ if (!token)
 const taskNames = {
     "build-strategy": "Build Strategy",
     "build-indicator": "Build Indicator",
-    "existing-strategy": "Edit Strategy",
-    "existing-indicator": "Edit Indicator",
+    "existing-strategy": "Existing Strategy",
+    "existing-indicator": "Existing Indicator",
     "convert-strategy": "Convert Strategy",
     "convert-indicator": "Convert Indicator",
     "analyse-backtest": "Analyse Backtest"
@@ -1291,6 +1291,7 @@ function printBacktestReport(container) {
 
 function renderPreflightBuildReport(container, source) {
     const passed = /^## Build passed\b/im.test(source);
+    const unsupported = unsupportedNinjaScriptType(currentCheckingSource());
     const message = container.closest(".message");
     message?.classList.add(
         "preflight-build-message",
@@ -1301,15 +1302,19 @@ function renderPreflightBuildReport(container, source) {
 
     const title = document.createElement("div");
     title.className = "preflight-result-title";
-    title.textContent = passed ? "NinjaTrader Add-On Built" : "NinjaTrader Add-On Build";
-
     const diagnostics = passed ? [] : parsePreflightDiagnostics(source);
+    const dependencies = diagnostics.filter(isMissingAssemblyDiagnostic);
+    const blocked = dependencies.length > 0;
+    title.textContent = passed ? (unsupported ? "Source compiled — packaging unavailable" : "NinjaTrader Add-On Built") : blocked
+        ? "Build blocked — assembly reference required" : "NinjaTrader Add-On Build";
     const groups = passed ? [] : groupPreflightDiagnostics(diagnostics);
     const summary = document.createElement("span");
     summary.className =
         `preflight-result-summary ${passed ? "passed" : "failed"}`;
     summary.textContent = passed
         ? "Build passed"
+        : blocked
+            ? "Assembly required"
         : diagnostics.length
             ? `${diagnostics.length} ${diagnostics.length === 1 ? "error" : "errors"} · ` +
               `${groups.length} unique ${groups.length === 1 ? "issue" : "issues"}`
@@ -1317,10 +1322,37 @@ function renderPreflightBuildReport(container, source) {
     heading.append(title, summary);
     container.appendChild(heading);
 
+    if (blocked) {
+        const warning = document.createElement("p");
+        warning.className = "preflight-result-description";
+        warning.textContent = missingAssemblyGuidance(dependencies, currentCheckingSource());
+        container.appendChild(warning);
+        const help = document.createElement("a");
+        help.href = "https://static.ninjatrader.com/support/helpGuides/nt8/cs0234.htm";
+        help.target = "_blank";
+        help.rel = "noopener noreferrer";
+        help.textContent = "How to add an assembly reference in NinjaTrader";
+        container.appendChild(help);
+        const actions = document.createElement("div");
+        actions.className = "code-actions dependency-source-actions";
+        const download = document.createElement("button");
+        download.type = "button";
+        download.className = "code-action";
+        download.textContent = "Download source (.cs)";
+        download.addEventListener("click", () => {
+            const code = currentCheckingSource();
+            if (code) downloadCode(code);
+        });
+        actions.appendChild(download);
+        container.appendChild(actions);
+    }
+
     if (passed) {
         const success = document.createElement("p");
         success.className = "preflight-result-description";
-        success.textContent =
+        success.textContent = unsupported
+            ? "Xen compiled the source against its installed NinjaTrader assemblies. " + unsupportedNinjaScriptGuidance(unsupported)
+            :
             "Xen successfully compiled the source against the installed NinjaTrader assemblies. No build errors were found.";
         container.appendChild(success);
     } else {
@@ -1363,13 +1395,23 @@ function renderPreflightBuildReport(container, source) {
             row.append(metadata, errorMessage);
             panel.appendChild(row);
         }
-        container.appendChild(panel);
+        if (blocked) {
+            const details = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = "Compiler details";
+            details.append(summary, panel);
+            container.appendChild(details);
+        } else {
+            container.appendChild(panel);
+        }
     }
 
     const reminder = document.createElement("p");
     reminder.className = "preflight-result-reminder";
     reminder.textContent = passed
-        ? "The add-on is ready to download and install in NinjaTrader. Compile and test there to verify local dependencies and runtime behaviour."
+        ? (unsupported ? "Compilation does not verify installation or runtime behaviour in NinjaTrader." : "The add-on is ready to download and install in NinjaTrader. Compile and test there to verify local dependencies and runtime behaviour.")
+        : blocked
+            ? "The build is incomplete; this does not establish whether the remaining source is error-free. You can continue reviewing and editing the source in Xen."
         : diagnostics.length && diagnostics.every(isRepairablePreflightDiagnostic)
             ? "The source was not executed. Fix the reported errors, then check again."
             : "The compiler infrastructure could not complete the check. Retry the check; these diagnostics do not establish source-code errors.";
@@ -1381,6 +1423,17 @@ function renderPreflightBuildReport(container, source) {
 async function downloadNinjaTraderAddon(code, button) {
     if (button.disabled)
         return;
+    const unsupported = unsupportedNinjaScriptType(code);
+    if (unsupported) {
+        status.textContent = unsupportedNinjaScriptGuidance(unsupported);
+        return;
+    }
+    const report = history.findLast(isPreflightBuildReport);
+    if (code.trim() === currentCheckingSource().trim() && report &&
+        parsePreflightDiagnostics(report.content).some(isMissingAssemblyDiagnostic)) {
+        status.textContent = "An assembly reference is required. Download the source (.cs) from the build report and compile it in NinjaTrader.";
+        return;
+    }
     if (!await confirmStrategyConversionDownload())
         return;
 
@@ -1490,8 +1543,56 @@ function appendPreflightRepairActions(container, errors) {
     container.appendChild(actions);
 }
 
+function isMissingAssemblyDiagnostic(error) {
+    // These codes explicitly identify missing metadata/references. CS0234 and
+    // CS0246 alone can also mean a typo or missing source, so do not guess.
+    return /^(?:CS0006|CS0012|CS1068|CS1069|CS1070)$/i.test(error.code || "");
+}
+
+function unsupportedNinjaScriptType(source) {
+    const syntax = (source || "").replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " ");
+    const types = [
+        ["Share Service", "ShareServices", "ShareService"],
+        ["Add-On", "AddOns", "AddOnBase"],
+        ["Drawing Tool", "DrawingTools", "DrawingTool"],
+        ["Bars Type", "BarsTypes", "BarsType"],
+        ["Chart Style", "ChartStyles", "ChartStyle"],
+        ["Market Analyzer Column", "MarketAnalyzerColumns", "MarketAnalyzerColumn"],
+        ["SuperDOM Column", "SuperDomColumns", "SuperDomColumn"]
+    ];
+    for (const [label, folder, baseType] of types) {
+        if (new RegExp(`\\bnamespace\\s+NinjaTrader\\.NinjaScript\\.${folder}\\b`).test(syntax) ||
+            new RegExp(`\\bclass\\s+\\w+\\s*:\\s*(?:[\\w.]+\\.)?${baseType}\\b`).test(syntax))
+            return label;
+    }
+    return null;
+}
+
+function unsupportedNinjaScriptGuidance(type) {
+    return `This source contains a ${type}. Xen's add-on packaging supports indicators and strategies only. ` +
+        "A compiler check can succeed without making this script type packageable. " +
+        "Copy or download the source, then install, compile and test it manually in NinjaTrader.";
+}
+
+function missingAssemblyGuidance(errors, source = "") {
+    const names = [...new Set(errors.flatMap(error => {
+        const match = (error.message || "").match(/(?:assembly\s+|Metadata file\s+)'([^']+)'/i);
+        return match ? [match[1].split(",")[0]] : [];
+    }))];
+    const syntax = source.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " ");
+    const type = syntax.match(/\bclass\s+\w+\s*:\s*(?:[\w.]+\.)?(Indicator|Strategy)\b/i)?.[1]?.toLowerCase();
+    const subject = type ? `This ${type}` : "This source";
+    return (names.length ? `Required assembly: ${names.join(", ")}. ` : "An assembly reference is missing. ") +
+        `${subject} remains supported for review and editing in Xen. ` +
+        "Xen cannot complete the build or create an add-on package because the required assembly is unavailable or not referenced in its build environment. " +
+        "Download the updated source (.cs), then compile and test it in NinjaTrader with the required assembly installed and referenced. " +
+        "In NinjaScript Editor, right-click the editor, select References, then Add and choose the required DLL. " +
+        "Adding the reference in NinjaTrader does not make it available to Xen. DLL uploads are not supported.";
+}
+
 function isRepairablePreflightDiagnostic(error) {
-    return /^(?:CS\d+|NTX\d+)$/.test(error.code || "") && Boolean(error.line);
+    return !isMissingAssemblyDiagnostic(error) &&
+        /^(?:CS\d+|NTX\d+)$/.test(error.code || "") && Boolean(error.line);
 }
 
 function currentCheckingSource() {
@@ -1518,12 +1619,13 @@ function refreshPreflightControls() {
     existingCodeAttachments.querySelectorAll(".preflight-build-actions").forEach(element => element.remove());
     const report = history.findLast(isPreflightBuildReport);
     const errors = report ? parsePreflightDiagnostics(report.content) : [];
-    if (!errors.length || !errors.every(isRepairablePreflightDiagnostic)) return;
+    if (!errors.some(isRepairablePreflightDiagnostic) ||
+        !errors.every(error => isRepairablePreflightDiagnostic(error) || isMissingAssemblyDiagnostic(error))) return;
     const button = isExistingCodeTask()
         ? existingCodeAttachments.querySelector(".preflight-build-button") : current;
     if (!button) return;
     const holder = document.createElement("span");
-    appendPreflightRepairActions(holder, errors);
+    appendPreflightRepairActions(holder, errors.filter(isRepairablePreflightDiagnostic));
     button.after(holder.firstChild);
 }
 
@@ -1925,6 +2027,8 @@ function appendResponseCodeActions(container, code) {
     addonButton.type = "button";
     addonButton.className = "code-action addon-download-button";
     addonButton.textContent = "Download Add-On";
+    const unsupported = unsupportedNinjaScriptType(code);
+    addonButton.hidden = Boolean(unsupported);
 
     const buildButton = document.createElement("button");
     buildButton.type = "button";
@@ -1936,11 +2040,12 @@ function appendResponseCodeActions(container, code) {
     const addonNotice = document.createElement("div");
     addonNotice.className = "addon-build-notice";
     addonNotice.setAttribute("role", "alert");
-    addonNotice.hidden = true;
+    addonNotice.hidden = !unsupported;
+    if (unsupported) addonNotice.textContent = unsupportedNinjaScriptGuidance(unsupported);
 
     buildButton.addEventListener("click", () => {
-        addonNotice.hidden = true;
-        addonNotice.textContent = "";
+        addonNotice.hidden = !unsupported;
+        addonNotice.textContent = unsupported ? unsupportedNinjaScriptGuidance(unsupported) : "";
         runPreflightBuild(code, buildButton);
     });
     addonButton.addEventListener("click", async () => {
@@ -2062,12 +2167,19 @@ async function runPreflightBuild(code, button, options = {}) {
         buildProgress.hidden = true;
         if (automatic)
             setBuildPlanStepStatus(result.success ? "compiled" : "build-failed");
+        const compiledOnly = Boolean(unsupportedNinjaScriptType(code));
         status.textContent = result.success
-            ? "Add-on built · saving project..."
+            ? (compiledOnly ? "Source compiled · saving project..." : "Add-on built · saving project...")
+            : (result.errors || []).some(isMissingAssemblyDiagnostic)
+            ? "Assembly reference required · saving diagnostics..."
             : "Add-on build found errors · saving diagnostics...";
         const saved = await saveCurrentProject(code);
         status.textContent = result.success
-            ? (saved ? "Add-on built and saved" : "Add-on built · project not saved; retry Build Add-On to save")
+            ? (compiledOnly
+                ? (saved ? "Source compiled and saved · packaging unavailable for this script type" : "Source compiled · project not saved")
+                : (saved ? "Add-on built and saved" : "Add-on built · project not saved; retry Build Add-On to save"))
+            : (result.errors || []).some(isMissingAssemblyDiagnostic)
+            ? (saved ? "Assembly reference required · diagnostics saved" : "Assembly reference required · project not saved")
             : (saved ? "Build errors saved" : "Add-on build found errors · project not saved; retry Build Add-On to save");
         return result;
     } catch (error) {
@@ -2092,15 +2204,19 @@ async function runPreflightBuild(code, button, options = {}) {
 
 function renderPreflightBuildResult(result) {
     const errors = Array.isArray(result.errors) ? result.errors : [];
+    const dependencies = errors.filter(isMissingAssemblyDiagnostic);
+    const unsupported = unsupportedNinjaScriptType(currentCheckingSource());
     const report = result.success
-        ? "# NinjaTrader Add-On Built\n\n" +
+        ? (unsupported ? "# NinjaTrader Build Check\n\n" : "# NinjaTrader Add-On Built\n\n") +
           "## Build passed\n\n" +
-          "Xen successfully compiled the source against the installed NinjaTrader assemblies. No build errors were found.\n\n" +
-          "The add-on is ready to download and install in NinjaTrader."
+          (unsupported ? "Xen compiled the source against its installed NinjaTrader assemblies.\n\n" + unsupportedNinjaScriptGuidance(unsupported) :
+              "Xen successfully compiled the source against the installed NinjaTrader assemblies. No build errors were found.\n\n" +
+              "The add-on is ready to download and install in NinjaTrader.")
         : "# NinjaTrader Add-On Build\n\n" +
           "## Build failed\n\n" +
           `${formatPreflightErrors(errors)}\n\n` +
-          "The source was not executed. Repair these errors, then run Build Add-On again.";
+          (dependencies.length ? missingAssemblyGuidance(dependencies, currentCheckingSource()) :
+              "The source was not executed. Review the diagnostics before trying the build again.");
 
     history = history.filter(turn => !isPreflightBuildReport(turn));
     messages.querySelectorAll(".preflight-build-message")
@@ -2125,11 +2241,13 @@ function renderPreflightBuildResult(result) {
 function startPreflightRepair(errors) {
     if (generating)
         return;
+    errors = errors.filter(isRepairablePreflightDiagnostic);
+    if (!errors.length) return;
 
     promptInput.value =
         `${preflightRepairPromptPrefix} the NinjaTrader add-on build. ` +
         "Fix the exact compiler errors below, preserve all working behaviour " +
-        "and explicit requirements, and return one complete compile-ready C# " +
+        "and explicit requirements. Preserve assembly references and dependency-based functionality; missing DLLs must be configured in NinjaTrader, not removed from the code. Return one complete C# " +
         "file.\n\n" +
         `Compiler errors:\n${formatPreflightErrors(errors)}`;
     // The chat endpoint loads the authoritative project/source state separately;
@@ -2297,8 +2415,8 @@ function redirectMismatchedExistingSource(source, fileName = "") {
 
     const typeLabel = sourceType === "strategy" ? "Strategy" : "Indicator";
     const taskLabel = sourceType === "strategy"
-        ? "Edit Strategy"
-        : "Edit Indicator";
+        ? "Existing Strategy"
+        : "Existing Indicator";
     const sourceLabel = fileName ? `${fileName} is` : "This source is";
     const message =
         `${sourceLabel} a NinjaTrader ${typeLabel}. ` +
@@ -2844,6 +2962,15 @@ function renderExistingCodeAttachments() {
         existingCodeAttachments.appendChild(item);
     }
     if (!hasCurrentExistingSource() || !isExistingCodeTask()) return;
+    const unsupported = unsupportedNinjaScriptType(currentCheckingSource());
+    if (unsupported) {
+        const notice = document.createElement("p");
+        notice.className = "addon-build-notice";
+        notice.setAttribute("role", "status");
+        const expected = activeTask === "existing-strategy" ? "strategies" : "indicators";
+        notice.textContent = `${taskNames[activeTask]} is intended for ${expected}. ${unsupportedNinjaScriptGuidance(unsupported)}`;
+        existingCodeAttachments.appendChild(notice);
+    }
     const check = document.createElement("button");
     check.type = "button";
     check.className = "code-action preflight-build-button";
@@ -2855,7 +2982,7 @@ function renderExistingCodeAttachments() {
     const review = document.createElement("button");
     review.type = "button";
     review.className = "button existing-code-review-button";
-    review.textContent = activeTask === "existing-strategy"
+    review.textContent = unsupported ? "Review source" : activeTask === "existing-strategy"
         ? "Review strategy" : "Review indicator";
     review.disabled = generating;
     review.addEventListener("click", submitExistingCodeReview);
@@ -2901,8 +3028,8 @@ function submitExistingCodeReview(event) {
         !hasCurrentExistingSource())
         return;
     event.currentTarget.disabled = true;
-    const scriptType = activeTask === "existing-strategy"
-        ? "strategy" : "indicator";
+    const scriptType = unsupportedNinjaScriptType(currentCheckingSource()) || (activeTask === "existing-strategy"
+        ? "strategy" : "indicator");
     promptInput.value =
         `Review all attached NinjaScript source files for this ${scriptType}. ` +
         "Explain the current behaviour, identify defects or risks, and list " +

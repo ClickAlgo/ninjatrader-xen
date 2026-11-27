@@ -116,8 +116,8 @@ test('compiler repair never changes selected model, including when an obsolete o
         const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => 'uploaded source', generating: false, modelSelect: { value: model }, promptInput: {}, status: {},
             preflightRepairPromptPrefix: 'Repair', formatPreflightErrors: () => 'CS1000', updateClearInputButton() {},
             form: { requestSubmit() { submitted = true; } } };
-        vm.runInNewContext(section('function startPreflightRepair(', 'function countConsecutivePreflightRepairs('), c);
-        c.startPreflightRepair([], 'gpt-5.3-codex');
+        vm.runInNewContext(section('function isMissingAssemblyDiagnostic(', 'function currentCheckingSource(') + section('function startPreflightRepair(', 'function countConsecutivePreflightRepairs('), c);
+        c.startPreflightRepair([{ code: 'CS1002', line: 1, message: 'Missing semicolon' }], 'gpt-5.3-codex');
         assert.equal(c.modelSelect.value, model);
         assert.ok(submitted);
     }
@@ -454,6 +454,7 @@ function workspace(options = {}) {
         'restoreBuildPlanPromptLoaded', 'updateProjectSizeWarning']) c[name] = () => {};
     vm.createContext(c);
     vm.runInContext([
+        section('function isMissingAssemblyDiagnostic(', 'function currentCheckingSource('),
         section('function sourceReviewType(', 'function renderStructuredResponse('),
         section('function responseHasIncompleteCode(', 'function extractLatestCodeBlock('),
         section('function hasBalancedCodeBraces(', 'function isGeneratedRepairPrompt('),
@@ -615,6 +616,7 @@ for (const heading of ['NinjaTrader Preflight Build', 'NinjaTrader Build Check',
         };
         vm.createContext(c);
         vm.runInContext([
+        section('function isMissingAssemblyDiagnostic(', 'function currentCheckingSource('),
             section('function isPreflightBuildReport(', 'function isBacktestReportSource('),
             section('function hasSuccessfulBuildForCode(', 'async function runPreflightBuild('),
             section('function countConsecutivePreflightRepairs(', 'function formatPreflightErrors('),
@@ -655,6 +657,7 @@ test('new successful report keeps the same compile-only wording for every suppor
         };
         w.c.normalizePreflightRepairActions = () => {}; w.c.refreshPreflightControls = () => {};
         vm.runInContext([
+        section('function isMissingAssemblyDiagnostic(', 'function currentCheckingSource('),
             section('function isPreflightBuildReport(', 'function isBacktestReportSource('),
             section('function renderPreflightBuildResult(', 'function startPreflightRepair(')
         ].join('\n'), w.c);

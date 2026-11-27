@@ -88,6 +88,7 @@ public sealed class AccountEmailSender(IConfiguration configuration)
                 <p>Please verify your email address:</p>
                 <p><a href="{safeUrl}">{safeUrl}</a></p>
                 <p>This link expires in 24 hours.</p>
+                <p>Get more from Xen: explore the tools for planning your NinjaScript project, fixing errors, checking requirements and analysing uploaded Strategy Analyzer reports. <a href="https://clickalgo.com/why-choose-xen-ai">Explore Xen’s features</a>.</p>
                 """,
             IsBodyHtml = true
         };
@@ -121,6 +122,7 @@ public sealed class AccountEmailSender(IConfiguration configuration)
                 <p>Your £{amountGbp:0.00} NinjaTrader Xen introductory credit is now active.</p>
                 <p>It expires at {expiresUtc:dd MMMM yyyy HH:mm} UTC.</p>
                 <p>Sign in to Xen to start your first NinjaScript project.</p>
+                <p>Get more from Xen: explore the tools for planning your NinjaScript project, fixing errors, checking requirements and analysing uploaded Strategy Analyzer reports. <a href="https://clickalgo.com/why-choose-xen-ai">Explore Xen’s features</a>.</p>
                 """,
             IsBodyHtml = true
         };

@@ -17,7 +17,7 @@
                 document.documentElement.dataset.theme = "light";
         })();
     </script>
-    <link rel="stylesheet" href="/css/site.css?v=1.0.99">
+    <link rel="stylesheet" href="/css/site.css?v=1.0.100">
 </head>
 <body class="workspace-body">
     <header class="workspace-header">
@@ -49,46 +49,46 @@
             </div>
             <div id="taskButtons" class="task-buttons">
                 <button class="task-button active" type="button" data-task="build-strategy"
-                        title="Create a new automated NinjaScript strategy." aria-describedby="build-strategy-description">
+                        aria-labelledby="build-strategy-label" aria-describedby="build-strategy-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                    <strong>Build Strategy</strong>
-                    <span id="build-strategy-description" hidden>Create a new automated NinjaScript strategy.</span>
+                    <strong id="build-strategy-label">Build Strategy</strong>
+                    <span id="build-strategy-description" class="task-description">Create an automated strategy.</span>
                 </button>
                 <button class="task-button" type="button" data-task="build-indicator"
-                        title="Create a new chart or analysis indicator." aria-describedby="build-indicator-description">
+                        aria-labelledby="build-indicator-label" aria-describedby="build-indicator-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                    <strong>Build Indicator</strong>
-                    <span id="build-indicator-description" hidden>Create a new chart or analysis indicator.</span>
+                    <strong id="build-indicator-label">Build Indicator</strong>
+                    <span id="build-indicator-description" class="task-description">Create a chart indicator.</span>
                 </button>
                 <button class="task-button" type="button" data-task="existing-strategy"
-                        title="Improve or repair existing strategy source." aria-describedby="existing-strategy-description">
+                        aria-labelledby="existing-strategy-label" aria-describedby="existing-strategy-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg>
-                    <strong>Edit Strategy</strong>
-                    <span id="existing-strategy-description" hidden>Improve or repair existing strategy source.</span>
+                    <strong id="existing-strategy-label">Existing Strategy</strong>
+                    <span id="existing-strategy-description" class="task-description">Modify or fix your strategy.</span>
                 </button>
                 <button class="task-button" type="button" data-task="existing-indicator"
-                        title="Modify an existing NinjaScript indicator." aria-describedby="existing-indicator-description">
+                        aria-labelledby="existing-indicator-label" aria-describedby="existing-indicator-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg>
-                    <strong>Edit Indicator</strong>
-                    <span id="existing-indicator-description" hidden>Modify an existing NinjaScript indicator.</span>
+                    <strong id="existing-indicator-label">Existing Indicator</strong>
+                    <span id="existing-indicator-description" class="task-description">Modify or fix your indicator.</span>
                 </button>
                 <button class="task-button" type="button" data-task="convert-strategy"
-                        title="Convert a strategy from another trading platform." aria-describedby="convert-strategy-description">
+                        aria-labelledby="convert-strategy-label" aria-describedby="convert-strategy-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
-                    <strong>Convert Strategy</strong>
-                    <span id="convert-strategy-description" hidden>Convert a strategy from another trading platform.</span>
+                    <strong id="convert-strategy-label">Convert Strategy</strong>
+                    <span id="convert-strategy-description" class="task-description">Convert from another platform.</span>
                 </button>
                 <button class="task-button" type="button" data-task="convert-indicator"
-                        title="Convert an indicator from another trading platform." aria-describedby="convert-indicator-description">
+                        aria-labelledby="convert-indicator-label" aria-describedby="convert-indicator-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
-                    <strong>Convert Indicator</strong>
-                    <span id="convert-indicator-description" hidden>Convert an indicator from another trading platform.</span>
+                    <strong id="convert-indicator-label">Convert Indicator</strong>
+                    <span id="convert-indicator-description" class="task-description">Convert from another platform.</span>
                 </button>
                 <button class="task-button" type="button" data-task="analyse-backtest"
-                        title="Review exported Strategy Analyzer performance." aria-describedby="analyse-backtest-description">
+                        aria-labelledby="analyse-backtest-label" aria-describedby="analyse-backtest-description">
                     <svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M8 15l4-5 4 3 4-7"/></svg>
-                    <strong>Analyse Backtest</strong>
-                    <span id="analyse-backtest-description" hidden>Review exported Strategy Analyzer performance.</span>
+                    <strong id="analyse-backtest-label">Analyse Backtest</strong>
+                    <span id="analyse-backtest-description" class="task-description">Review Strategy Analyzer results.</span>
                 </button>
             </div>
             <div class="workspace-support">
@@ -118,7 +118,7 @@
                     <span>Model Settings</span>
                 </button>
             </div>
-            <div class="workspace-build-version">Build v1.9.0-beta</div>
+            <div class="workspace-build-version">Build v2.0.0</div>
         </aside>
 
         <section class="chat-panel">
@@ -275,7 +275,7 @@
                 <button id="closeAddonUtilityButton" class="dialog-close" type="button" aria-label="Close">&times;</button>
             </header>
             <form id="addonUtilityForm" class="feedback-form">
-                <p id="addonUtilityDescription">Create an installable NinjaTrader 8 Add-On from your source code. No AI credits required.</p>
+                <p id="addonUtilityDescription">Create an installable NinjaTrader 8 Add-On from one indicator or strategy. No AI credits required.</p>
                 <label class="feedback-field">
                     <span>Upload a .cs source file</span>
                     <input id="addonUtilityFile" type="file" accept=".cs">
@@ -285,6 +285,7 @@
                     <textarea id="addonUtilityCode" rows="8" spellcheck="false" required
                               placeholder="Paste one complete strategy or indicator here"></textarea>
                 </label>
+                <p class="addon-utility-help">Share Services and other NinjaScript types cannot be packaged with this utility.</p>
                 <p class="addon-utility-help">One self-contained script. Maximum 500,000 characters. Code is checked automatically.</p>
                 <p id="addonUtilityDetected" class="feedback-status" role="status"></p>
                 <p id="addonUtilityStatus" class="feedback-status" role="status" aria-live="polite"></p>
@@ -647,8 +648,8 @@
         </section>
     </div>
 
-    <script src="/js/workspace.js?v=1.1.67"></script>
-    <script src="/js/addon-utility.js?v=1.0.4"></script>
+    <script src="/js/workspace.js?v=1.1.70"></script>
+    <script src="/js/addon-utility.js?v=1.0.7"></script>
 
     <!-- Elfsight AI Chatbot | cTrader Xen -->
     <style>

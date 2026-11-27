@@ -1139,6 +1139,20 @@
 .section-heading h2 { font-size: clamp(2.6rem, 4.8vw, 4.5rem); }
 .section-heading > p:last-child { max-width: 650px; margin: 20px auto 0; }
 
+#why-choose-xen {
+    padding-top: clamp(40px, 5vw, 64px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+}
+
+#why-choose-xen .section-heading {
+    margin-bottom: 0;
+}
+
+#why-choose-xen .section-heading > p {
+    max-width: none;
+    margin: 20px 0 0;
+}
+
 .feature-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .feature-card { min-height: 230px; padding: 27px; border: 1px solid #2d3239; border-radius: 11px; background: #111318; }
 .feature-card-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr .85fr; gap: 60px; align-items: center; min-height: 330px; background: radial-gradient(circle at 85% 20%, rgba(240, 68, 22, .08), transparent 40%), #111318; }
@@ -2972,15 +2986,17 @@ html:not([data-theme="light"]) .workspace-header-actions .button:not(.topup-butt
 }
 
 .task-button {
-    display: flex;
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
-    min-height: 44px;
+    gap: 3px 12px;
+    min-height: 66px;
     padding: 10px 12px;
     border: 1px solid transparent;
     border-bottom-color: var(--border);
     border-radius: 6px;
     font: inherit;
+    transition: background .15s ease, border-color .15s ease;
 }
 
 .task-button .task-icon {
@@ -3023,13 +3039,16 @@ html:not([data-theme="light"]) .workspace-header-actions .button:not(.topup-butt
 }
 
 .task-button strong {
+    grid-column: 2;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.4;
 }
 
-.task-button span {
-    font-size: 12.5px;
-    line-height: 1.5;
+.task-button .task-description {
+    grid-column: 2;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .chat-toolbar {
@@ -6901,13 +6920,26 @@ html[data-theme="light"] .existing-code-upload-button:focus-visible {
 }
 
 .classic-product-preview .preview-task {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 -12px;
     padding: 13px 12px;
     border-top: 1px solid #292929;
     border-radius: 0;
     color: #999;
     font-size: 10px;
+}
+
+.classic-product-preview .task-icon {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .classic-product-preview .preview-task.active {

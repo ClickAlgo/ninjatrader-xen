@@ -30,7 +30,9 @@ function setup(respond = () => ({ success: true })) {
             return { ok: true, status: 200, json: async () => result, blob: async () => ({}) };
         }
     };
-    vm.runInNewContext(source, context);
+    const workspace = fs.readFileSync(path.join(__dirname, '../wwwroot/js/workspace.js'), 'utf8');
+    const helpers = workspace.slice(workspace.indexOf('function isMissingAssemblyDiagnostic('), workspace.indexOf('function currentCheckingSource('));
+    vm.runInNewContext(helpers + '\n' + source, context);
     return {
         element, calls, revoked,
         setCode(value) { element('addonUtilityCode').value = value; element('addonUtilityCode').handlers.input(); },
@@ -63,7 +65,7 @@ for (const type of ['Indicator', 'Strategy']) test(`${type} source errors show a
     app.setCode(script(type));
     await app.submit();
     assert.equal(app.calls.length, 1);
-    assert.match(app.element('addonUtilityStatus').textContent, new RegExp(`Edit ${type}`));
+    assert.match(app.element('addonUtilityStatus').textContent, new RegExp(`Existing ${type}`));
     assert.doesNotMatch(app.element('addonUtilityStatus').textContent, /CS0246|Unknown helper/);
     assert.equal(app.element('addonUtilityStatus')['data-state'], 'warning');
     assert.equal(app.element('downloadAddonUtilityButton').hidden, true);
@@ -137,4 +139,49 @@ test('an older file read cannot replace a more recent paste', async () => {
     await pending;
     await app.submit();
     assert.equal(app.calls[0].payload.task, 'existing-indicator');
+});
+
+for (const type of ['Indicator', 'Strategy']) test(type + ' missing assembly explains local compilation without requesting a ZIP', async () => {
+    const app = setup(() => ({ success: false, errors: [{ line: 19, code: 'CS0012', message: "The type is defined in an assembly that is not referenced. Add a reference to assembly 'Vendor.Library, Version=1.0.0.0'." }] }));
+    app.setCode(script(type));
+    await app.submit();
+    assert.equal(app.calls.length, 1);
+    assert.match(app.element('addonUtilityStatus').textContent, /Assembly reference required/);
+    assert.match(app.element('addonUtilityStatus').textContent, /Vendor.Library/);
+    assert.match(app.element('addonUtilityStatus').textContent, new RegExp(`This ${type.toLowerCase()} remains supported for review and editing`));
+    assert.match(app.element('addonUtilityStatus').textContent, new RegExp(`Existing ${type} task`));
+    assert.match(app.element('addonUtilityStatus').textContent, /References, then Add/);
+    assert.doesNotMatch(app.element('addonUtilityStatus').textContent, /Code errors found|to fix the errors/);
+    assert.equal(app.element('addonUtilityStatus')['data-state'], 'warning');
+    assert.equal(app.element('downloadAddonUtilityButton').hidden, true);
+    assert.equal(app.element('createAddonUtilityButton').hidden, true);
+});
+
+for (const [base, folder, label] of [['ShareService', 'ShareServices', 'Share Service'],
+    ['AddOnBase', 'AddOns', 'Add-On'], ['DrawingTool', 'DrawingTools', 'Drawing Tool']]) {
+    test(`${label} shows a warning before build and allows replacement with a supported script`, async () => {
+        const app = setup();
+        app.setCode(`namespace NinjaTrader.NinjaScript.${folder} { public class Example : ${base} {} }`);
+        assert.equal(app.element('addonUtilityDetected').textContent, `Detected: ${label}`);
+        assert.equal(app.element('addonUtilityStatus')['data-state'], 'warning');
+        assert.match(app.element('addonUtilityStatus').textContent, /indicators and strategies only/);
+        assert.match(app.element('addonUtilityStatus').textContent, /manually in NinjaTrader/);
+        assert.equal(app.element('createAddonUtilityButton').hidden, true);
+        await app.submit();
+        assert.equal(app.calls.length, 0);
+        assert.equal(app.element('downloadAddonUtilityButton').hidden, true);
+        app.setCode(script('Indicator'));
+        assert.equal(app.element('createAddonUtilityButton').hidden, false);
+        assert.equal(app.element('addonUtilityStatus').textContent, '');
+        await app.submit();
+        assert.equal(app.calls.length, 2);
+    });
+}
+
+test('comments and strings mentioning Share Services do not block indicator packaging', async () => {
+    const app = setup();
+    app.setCode('// namespace NinjaTrader.NinjaScript.ShareServices { public class Example : ShareService {} }\n' +
+        script('Indicator') + '\nclass Helper { string example = "namespace NinjaTrader.NinjaScript.ShareServices"; }');
+    await app.submit();
+    assert.equal(app.calls.length, 2);
 });

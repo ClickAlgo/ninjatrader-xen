@@ -292,6 +292,7 @@ public sealed partial class NinjaTraderPreflightCompiler
               </PropertyGroup>
               <ItemGroup>
                 <Reference Include="System.ComponentModel.DataAnnotations" />
+                <Reference Include="System.Net.Http" />
             {{referenceXml}}
               </ItemGroup>
             </Project>
