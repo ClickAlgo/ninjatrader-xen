@@ -4,9 +4,26 @@ if (!token)
 
 const amountButtons = [...document.querySelectorAll(".amount-button")];
 const checkoutButton = document.getElementById("checkoutButton");
+const revolutButton = document.getElementById("revolutButton");
 const summary = document.getElementById("topupSummary");
 const message = document.getElementById("topupMessage");
-let selectedAmount = 5;
+// Match StripeEndpoints.AllowedTopUps. Invalid query values retain the £5 default.
+const allowedAmounts = [1, 5, 10, 15, 25];
+const values = new URLSearchParams(location.search).getAll("amount");
+let selectedAmount = values.length === 1 ? allowedAmounts.find(value => String(value) === values[0]) ?? 5 : 5;
+function updateAmount() {
+    amountButtons.forEach(button => {
+        const selected = Number(button.dataset.amount) === selectedAmount;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+    });
+    summary.textContent = `£${selectedAmount} will be added to your AI credit.`;
+}
+updateAmount();
+revolutButton.addEventListener("click", () => {
+    if (!token || checkoutButton.disabled) return;
+    location.assign(`/revolut-checkout.html?amount=${selectedAmount}`);
+});
 
 if (new URLSearchParams(location.search).has("cancelled"))
     message.textContent = "Checkout was cancelled. No payment was taken.";
@@ -14,19 +31,17 @@ if (new URLSearchParams(location.search).has("cancelled"))
 for (const button of amountButtons) {
     button.addEventListener("click", () => {
         selectedAmount = Number(button.dataset.amount);
-        amountButtons.forEach(item =>
-            item.classList.toggle("selected", item === button));
-        summary.textContent =
-            `£${selectedAmount} will be added to your AI credit.`;
+        updateAmount();
         message.textContent = "";
     });
 }
 
 checkoutButton.addEventListener("click", async () => {
-    if (checkoutButton.disabled)
+    if (!token || checkoutButton.disabled)
         return;
 
     checkoutButton.disabled = true;
+    revolutButton.disabled = true;
     checkoutButton.textContent = "Opening Stripe…";
     message.textContent = "";
 
@@ -56,6 +71,7 @@ checkoutButton.addEventListener("click", async () => {
         message.textContent = error.message;
         message.classList.add("error");
         checkoutButton.disabled = false;
-        checkoutButton.textContent = "Continue to secure checkout";
+        revolutButton.disabled = false;
+        checkoutButton.textContent = "Pay with Stripe";
     }
 });

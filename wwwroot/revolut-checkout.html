@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pay with Revolut | NinjaTrader Xen</title>
+    <link rel="canonical" href="https://ninja.clickalgo.com/revolut-checkout.html">
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="XEN AI">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/css/site.css?v=0.8.11">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="/css/revolut-checkout.css?v=nx-1.0.2">
+</head>
+<body class="payment-body revolut-body">
+    <header class="site-header">
+        <a class="brand" href="/workspace.html">
+            <span class="brand-product">XEN</span>
+            <span>NinjaTrader</span>
+        </a>
+        <a class="button primary" href="/workspace.html">Return to Xen</a>
+    </header>
+    <main class="revolut-shell">
+        <a id="backLink" href="/topup.html">Change amount or payment method</a>
+        <p class="eyebrow">AI CREDIT</p>
+        <h1>Pay with Revolut</h1>
+        <p class="payment-intro">Add credit to your NinjaTrader Xen account.</p>
+        <p id="connectionNotice" class="preview-notice" role="status" hidden></p>
+        <p id="sandboxNotice" class="preview-notice" role="note" hidden><strong>Developer sandbox checkout.</strong> Use Revolut test cards only. Verified sandbox payments add net credit to your existing NinjaTrader Xen account.</p>
+        <p id="paymentError" class="form-message error" role="alert" hidden></p>
+        <p id="amountError" class="form-message error" role="alert" hidden>Choose a valid top-up amount to continue. <a href="/topup.html">Return to top up</a>.</p>
+        <div class="revolut-grid">
+            <div class="payment-column">
+                <section id="billingPanel" class="checkout-panel" aria-labelledby="billingHeading">
+                    <h2 id="billingHeading">Billing country</h2>
+                    <label class="country-label" for="billingCountry">Country on your billing address</label>
+                    <select id="billingCountry" aria-describedby="countryHint paymentOptionsHint"><option value="">Select your country</option></select>
+                    <p id="countryHint" class="checkout-hint">Use the country on your billing address. VAT applies to EU customers only.</p>
+                    <p id="paymentOptionsHint" class="checkout-hint">Your payment options will appear here once you choose your country.</p>
+                    <p id="quoteStatus" class="checkout-hint" role="status" hidden></p>
+                    <button id="retryQuote" class="button" type="button" hidden>Retry checkout</button>
+                </section>
+                <section id="paymentPanel" class="checkout-panel payment-panel" aria-label="Revolut checkout" hidden>
+                    <p id="selectedCountry" class="checkout-hint" tabindex="-1"></p>
+                    <p id="availability" class="checkout-hint" role="status" hidden></p>
+                    <div id="revolutWidget" role="region" aria-label="Revolut embedded checkout"></div>
+                </section>
+            </div>
+            <aside class="checkout-panel order-summary" aria-labelledby="summaryHeading">
+                <h2 id="summaryHeading">Your top-up</h2>
+                <dl>
+                    <div><dt>Credit amount</dt><dd id="creditAmount">—</dd></div>
+                    <div><dt id="vatLabel">VAT</dt><dd id="vatAmount">—</dd></div>
+                    <div class="order-total"><dt>Total to pay</dt><dd id="totalAmount">—</dd></div>
+                </dl>
+                <p class="checkout-terms">Payments are subject to the <a href="/terms.html" target="_blank" rel="noopener noreferrer">Credit Terms</a>. Unused credits are refundable within 14 days. See our <a href="/refunds.html" target="_blank" rel="noopener noreferrer">Refund Policy</a>.</p>
+            </aside>
+        </div>
+    </main>
+    <script src="/js/revolut-checkout.js?v=nx-1.0.2"></script>
+</body>
+</html>

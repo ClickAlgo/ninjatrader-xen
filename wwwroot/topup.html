@@ -12,6 +12,8 @@
     <meta name="apple-mobile-web-app-title" content="XEN AI">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/css/site.css?v=0.8.11">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="/css/revolut-checkout.css?v=nx-1.0.0">
 </head>
 <body class="payment-body">
     <header class="site-header">
@@ -28,7 +30,7 @@
             <h1>Top up</h1>
             <p class="payment-intro">
                 Choose an amount to add to your NinjaTrader Xen balance.
-                VAT may be added by Stripe where applicable.
+                VAT may be added at checkout where applicable.
             </p>
 
             <div class="amount-grid" role="group" aria-label="Top-up amount">
@@ -44,12 +46,15 @@
             </div>
             <div id="topupMessage" class="form-message" role="status"></div>
 
-            <button id="checkoutButton" class="button topup-button full-width"
-                type="button">Continue to secure checkout</button>
+            <div class="payment-actions">
+                <button id="checkoutButton" class="button payment-button" type="button">Pay with Stripe</button>
+                <button id="revolutButton" class="button payment-button" type="button">Pay with Revolut</button>
+            </div>
+            <p class="payment-reassurance">No Stripe or Revolut account required.</p>
 
             <div class="payment-assurance">
                 <p class="payment-terms">
-                    By clicking <strong>Continue</strong>, you agree to the
+                    By choosing a payment option, you agree to the
                     ClickAlgo Xen
                     <a href="/terms.html" target="_blank"
                         rel="noopener noreferrer">Credit Terms</a>.
@@ -58,26 +63,15 @@
                     <a href="/refunds.html" target="_blank"
                         rel="noopener noreferrer">Refund Policy</a>.
                 </p>
-                <p></p>
-
-                <!--<p class="stripe-assurance">
-                    <span>Secure payment powered by</span>
-                    <img src="https://ai.clickalgo.com/images/stripe-logo.png"
-                        alt="Stripe">
-                </p>-->
 
             </div>
-            <section class="payment-alternative" aria-labelledby="clickalgoPaymentHeading">
-                <h2 id="clickalgoPaymentHeading">Pay via the ClickAlgo website</h2>
-                <p>
-                    If Stripe checkout is unavailable in your country, you can purchase Xen credits through the
-                    <a href="https://clickalgo.com/purchase-xen-ai-credits"
-                        target="_blank" rel="noopener noreferrer">ClickAlgo website</a>.
-                </p>
+            <section class="payment-alternative" aria-labelledby="paymentHelpHeading">
+                <h2 id="paymentHelpHeading">Having trouble with Stripe?</h2>
+                <p>Try Pay with Revolut to use our alternative checkout.</p>
             </section>
         </section>
     </main>
 
-    <script src="/js/topup.js"></script>
+    <script src="/js/topup.js?v=nx-1.0.0"></script>
 </body>
 </html>

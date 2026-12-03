@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using NinjaTrader_Xen.Models;
 using NinjaTrader_Xen.Options;
+using NinjaTrader_Xen.Services.Payments;
 using Stripe;
 using Stripe.Checkout;
 using System.Data;
@@ -11,7 +12,7 @@ namespace NinjaTrader_Xen.Endpoints;
 
 public static class StripeEndpoints
 {
-    private static readonly HashSet<int> AllowedTopUps = [1, 5, 10, 15, 25];
+    internal static readonly HashSet<int> AllowedTopUps = [1, 5, 10, 15, 25];
 
     public static IEndpointRouteBuilder MapStripeEndpoints(
         this IEndpointRouteBuilder app)
@@ -67,14 +68,19 @@ public static class StripeEndpoints
 
         var subscriber = subscriberId.ToString(CultureInfo.InvariantCulture);
         var amount = request.AmountGbp.ToString(CultureInfo.InvariantCulture);
-        const string description = "NinjaTrader Xen AI Credit";
+        string description;
+        try { description = PaymentDescription.Required(configuration); }
+        catch (InvalidOperationException exception)
+        {
+            return Results.Json(new { message = exception.Message }, statusCode: 503);
+        }
         var metadata = new Dictionary<string, string>
         {
             ["subscriberId"] = subscriber,
             ["platformId"] =
                 PlatformIds.NinjaTrader.ToString(CultureInfo.InvariantCulture),
             ["amountGbp"] = amount,
-            ["product"] = description
+            ["product"] = "NinjaTrader Xen AI Credit"
         };
 
         var options = new SessionCreateOptions
@@ -107,7 +113,7 @@ public static class StripeEndpoints
                             {
                                 Name = description,
                                 Description =
-                                    "Prepaid AI usage credit for NinjaTrader Xen"
+                                    description
                             }
                     }
                 }
