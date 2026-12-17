@@ -461,6 +461,7 @@ form.addEventListener("submit", async event => {
     if (requestAnalyzerExports.length)
         prompt = buildAnalyzerRequest(prompt, requestAnalyzerExports);
 
+    const allowProjectSave = !isPrivateWorkspace();
     preparingRequest = true;
     promptBuilderBypassed = false;
     promptReviewCompleted = false;
@@ -699,12 +700,12 @@ form.addEventListener("submit", async event => {
             ? await runPreflightBuild(
                 generatedCode,
                 automaticBuildButton,
-                { automatic: true })
+                { automatic: true, allowProjectSave })
             : undefined;
         if ((!generatedCode || automaticBuildResult === null) &&
             (completeResponseCode || !isNewCodeBuildTask())) {
             status.textContent = "Saving project…";
-            const saved = await saveCurrentProject(completeResponseCode);
+            const saved = await saveCurrentProject(completeResponseCode, allowProjectSave);
             status.textContent = isGeneratedRepair && !generatedCode
                 ? (saved
                     ? "Repair saved · no complete C# file returned for Build Add-On"
@@ -992,7 +993,7 @@ function addModelFeedbackControls(message, meta) {
         button.dataset.vote = vote;
         button.title = label;
         button.setAttribute("aria-label", label);
-        button.textContent = icon;
+        button.textContent = `${icon} ${label}`;
         button.addEventListener("click", async () => {
             container.querySelectorAll("button")
                 .forEach(item => item.disabled = true);
@@ -1013,7 +1014,7 @@ function addModelFeedbackControls(message, meta) {
     const content = message.querySelector(".message-content");
     const responseActions = content?.querySelector(".response-code-actions");
     if (responseActions)
-        responseActions.prepend(container);
+        responseActions.insertAdjacentElement("afterend", container);
     else if (content)
         content.appendChild(container);
 }
@@ -2117,6 +2118,7 @@ function hasSuccessfulBuildForCode(code) {
 
 async function runPreflightBuild(code, button, options = {}) {
     const automatic = options.automatic === true;
+    const allowProjectSave = options.allowProjectSave !== false && !isPrivateWorkspace();
     if (preflightBuilding || (generating && !automatic))
         return null;
 
@@ -2173,7 +2175,7 @@ async function runPreflightBuild(code, button, options = {}) {
             : (result.errors || []).some(isMissingAssemblyDiagnostic)
             ? "Assembly reference required · saving diagnostics..."
             : "Add-on build found errors · saving diagnostics...";
-        const saved = await saveCurrentProject(code);
+        const saved = await saveCurrentProject(code, allowProjectSave);
         status.textContent = result.success
             ? (compiledOnly
                 ? (saved ? "Source compiled and saved · packaging unavailable for this script type" : "Source compiled · project not saved")
@@ -3954,6 +3956,7 @@ async function submitRequirementsValidation(event) {
     if (!requirements || !requirementsValidationCode)
         return;
 
+    const allowProjectSave = !isPrivateWorkspace();
     runRequirementsValidationButton.disabled = true;
     document.getElementById("cancelRequirementsValidationButton").disabled = true;
     document.getElementById("closeRequirementsValidationButton").disabled = true;
@@ -3996,7 +3999,7 @@ async function submitRequirementsValidation(event) {
             result.model || modelSelect.value);
         updateBalance(result.balanceGbp);
         status.textContent = "Requirements verification complete · saving project...";
-        const saved = await saveCurrentProject(requirementsValidationCode);
+        const saved = await saveCurrentProject(requirementsValidationCode, allowProjectSave);
         status.textContent = saved
             ? "Requirements verification saved"
             : "Verification complete · project not saved";
@@ -4770,7 +4773,15 @@ async function withRequestTimeout(operation, timeoutMs, message) {
     }
 }
 
-async function saveCurrentProject(code = "") {
+function isPrivateWorkspace() {
+    return document.body.classList.contains("workspace-private");
+}
+
+async function saveCurrentProject(code = "", allowProjectSave = true) {
+    // Keep development storage unchanged; suppress only Projects and snapshots.
+    if (!allowProjectSave || isPrivateWorkspace())
+        return false;
+
     if (!currentProjectId || history.length < 2)
         return false;
 

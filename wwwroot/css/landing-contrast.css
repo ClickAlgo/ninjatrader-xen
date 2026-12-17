@@ -1,0 +1,114 @@
+/* Homepage surfaces: keep secondary elements distinct from the dark canvas. */
+.landing-body {
+    --landing-surface: #1c232d;
+    --landing-raised: #2b3543;
+    --landing-outline: #748398;
+    --landing-secondary-text: #d5deea;
+}
+
+.landing-body .feature-card,
+.landing-body .planner-preview,
+.landing-body .credit-card-preview,
+.landing-body .product-preview {
+    border-color: var(--landing-outline);
+    background: var(--landing-surface);
+}
+
+.landing-body .feature-card-wide {
+    background: radial-gradient(circle at 85% 20%, rgba(240, 68, 22, .1), transparent 40%), var(--landing-surface);
+}
+
+.landing-body .preview-topbar,
+.landing-body .classic-product-preview .preview-tasks {
+    border-color: var(--landing-outline);
+    background: var(--landing-raised);
+}
+
+.landing-body .classic-product-preview .preview-workspace {
+    background: #141a22;
+}
+
+.landing-body .classic-product-preview .preview-task {
+    border-top-color: var(--landing-outline);
+}
+
+.landing-body .classic-product-preview .preview-task.active {
+    background: #50291f;
+}
+
+.landing-body .classic-product-preview .preview-code,
+.landing-body .planner-stage,
+.landing-body .verification-list {
+    border-color: var(--landing-outline);
+    background: var(--landing-raised);
+}
+
+.landing-body .classic-product-preview .preview-message {
+    border-color: var(--landing-outline);
+}
+
+.landing-body .preview-credit,
+.landing-body .planner-preview-head > span,
+.landing-body .credit-topups span:not(.selected),
+.landing-body .planner-stage:not(.active):not(.complete) > span {
+    border-color: var(--landing-outline);
+    color: #f3f6fb;
+    background: var(--landing-raised);
+}
+
+.landing-body .planner-stage.active {
+    border-color: #ff8866;
+    background: #3b2825;
+}
+
+.landing-body .planner-stage.complete > span {
+    border-color: #63d7a0;
+    background: #203d32;
+}
+
+.landing-body .credit-topups .selected {
+    border-color: #ff8866;
+    background: #50291f;
+}
+
+.landing-body .landing-proof > div {
+    border-top: 1px solid var(--landing-outline);
+    border-bottom: 1px solid var(--landing-outline);
+    background: var(--landing-surface);
+}
+
+.landing-body .landing-proof > div + div,
+.landing-body .credit-card-bottom,
+.landing-body .faq-grid article {
+    border-color: var(--landing-outline);
+}
+
+.landing-body .feature-card p,
+.landing-body .credit-card-preview > p,
+.landing-body .landing-proof span,
+.landing-body .preview-task:not(.active),
+.landing-body .planner-stage small,
+.landing-body .planner-stage:not(.active) em,
+.landing-body .verification-list small,
+.landing-body .credit-card-top,
+.landing-body .credit-card-bottom,
+.landing-body .landing-nav a {
+    color: var(--landing-secondary-text);
+}
+
+.landing-body .button:not(.primary) {
+    border-color: var(--landing-outline);
+    color: #f3f6fb;
+    background: var(--landing-raised);
+}
+
+.landing-body .button:not(.primary):hover {
+    border-color: #b7c8df;
+    background: #3c4a5e;
+}
+
+.landing-body .button:focus-visible,
+.landing-body .landing-nav a:focus-visible {
+    outline: 3px solid #c5dcff;
+    outline-offset: 4px;
+}

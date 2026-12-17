@@ -17,7 +17,7 @@
                 document.documentElement.dataset.theme = "light";
         })();
     </script>
-    <link rel="stylesheet" href="/css/site.css?v=1.0.100">
+    <link rel="stylesheet" href="/css/site.css?v=1.0.102">
 </head>
 <body class="workspace-body">
     <header class="workspace-header">
@@ -29,6 +29,12 @@
             </a>
         </div>
         <div class="workspace-header-actions">
+            <button id="workspaceModeButton" class="workspace-mode-button" type="button"
+                    aria-label="Workspace mode: Cloud" aria-haspopup="dialog" aria-controls="workspaceModeDialog">
+                <svg id="workspaceModeCloud" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18a4 4 0 0 1-.7-7.94 7 7 0 0 1 13.4 0A4 4 0 0 1 18 18Z"/></svg>
+                <svg id="workspaceModeShield" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/></svg>
+                <span id="workspaceModeLabel">Cloud</span>
+            </button>
             <button id="projectsButton" class="button workspace-action" type="button">Projects</button>
             <button id="codeViewButton" class="button workspace-action" type="button"
                     title="History is available after Xen saves a source snapshot"
@@ -170,6 +176,8 @@
                     </select>
                 </label>
             </div>
+
+            <p id="privateWorkspaceNotice" class="private-workspace-notice" role="status" hidden>Private mode: your work isn’t saved. Download your code before refreshing or closing this tab.</p>
 
             <div id="messages" class="messages" aria-live="polite">
                 <article class="message assistant">
@@ -654,7 +662,29 @@
         </section>
     </div>
 
-    <script src="/js/workspace.js?v=1.1.70"></script>
+    <dialog id="workspaceModeDialog" class="workspace-mode-dialog" aria-labelledby="workspaceModeTitle" aria-describedby="workspaceModeNote">
+        <form method="dialog">
+            <header>
+                <h2 id="workspaceModeTitle">Workspace mode</h2>
+                <button class="workspace-mode-close" value="cancel" aria-label="Close mode selection">×</button>
+            </header>
+            <fieldset class="workspace-mode-options">
+                <legend>Choose how you work</legend>
+                <label><input type="radio" name="workspaceMode" value="cloud" checked>
+                    <span><strong>Cloud</strong><small>Save your projects and code in the cloud, ready to reopen and continue whenever you return.</small></span></label>
+                <label><input type="radio" name="workspaceMode" value="private">
+                    <span><strong>Private</strong><small>Keep your projects and code locally without saving them to the cloud. Your work is lost when you refresh the page or close the tab or browser.</small></span></label>
+            </fieldset>
+            <p id="workspaceModeNote">Download your code to keep a copy of Private work.<br><a href="https://help.clickalgo.com/ninjatrader-xen/cloud-and-privacy-modes/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;">What is Private mode?</a></p>
+            <footer>
+                <button value="cancel">Cancel</button>
+                <button class="workspace-mode-apply" value="apply">Apply</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <script src="/js/workspace-mode.js?v=1.0.0"></script>
+    <script src="/js/workspace.js?v=1.1.72"></script>
     <script src="/js/addon-utility.js?v=1.0.7"></script>
 
     <!-- Elfsight AI Chatbot | cTrader Xen -->

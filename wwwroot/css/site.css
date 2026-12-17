@@ -2245,19 +2245,19 @@ html[data-theme="light"] .trial-welcome.trial-unavailable p {
 .model-feedback-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-right: auto;
+    flex-wrap: wrap;
+    gap: 12px;
     color: var(--muted);
     font-size: .78rem;
 }
 
 .message-content > .model-feedback-controls {
-    justify-content: flex-end;
+    justify-content: flex-start;
     margin-top: 12px;
-    margin-right: 0;
 }
 
 .model-feedback-button {
+    font: inherit;
     padding: 4px 7px;
     border: 1px solid transparent;
     border-radius: 7px;
@@ -7191,4 +7191,77 @@ html[data-theme="light"] .project-size-warning {
 
 @media (max-width: 800px) {
     .project-size-warning { width: calc(100% - 40px); }
+}
+
+
+/* Cloud / Private interface: CSS preserves each control's own eligibility. */
+body.workspace-private :is(#projectsButton, #codeViewButton, #projectsModal,
+    #codeWorkspaceModal, .incomplete-recovery-button,
+    .response-code-actions:has(.incomplete-recovery-button),
+    .response-code-actions:has(.incomplete-recovery-button) + .requirements-validation-note) {
+    display: none !important;
+}
+.workspace-mode-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 34px; padding: 6px 11px; flex-shrink: 0;
+    border: 1px solid #64748b; border-radius: 8px; background: transparent;
+    color: var(--text, #e5e7eb); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.workspace-mode-button:hover { background: rgba(128, 150, 180, .12); border-color: #94a3b8; }
+.workspace-mode-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.workspace-mode-button svg[hidden], .private-workspace-notice[hidden] { display: none; }
+.workspace-mode-dialog {
+    width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
+    box-sizing: border-box; padding: 24px; overflow-y: auto;
+    border: 1px solid #50545c; border-radius: 16px; background: #202020; color: #e5e7eb;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .35); font-family: inherit;
+}
+.workspace-mode-dialog::backdrop { background: rgba(3, 5, 9, .65); backdrop-filter: blur(5px); }
+.workspace-mode-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.workspace-mode-dialog h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.workspace-mode-dialog button { min-height: 38px; padding: 8px 18px; border: 1px solid #64748b; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.workspace-mode-dialog button:hover { background: rgba(128, 150, 180, .12); }
+.workspace-mode-dialog .workspace-mode-close { padding: 0; width: 36px; min-height: 36px; border-color: transparent; font-size: 25px; line-height: 1; }
+.workspace-mode-options { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.workspace-mode-options legend { margin-bottom: 12px; color: #aeb8c7; font-size: 13px; }
+.workspace-mode-options label { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid #50545c; border-radius: 10px; cursor: pointer; }
+.workspace-mode-options label:hover { border-color: #94a3b8; }
+.workspace-mode-options label:has(input:checked) { border-color: #e99755; background: rgba(222, 113, 30, .12); }
+.workspace-mode-options input { margin: 4px 0 0; accent-color: #c75a12; flex-shrink: 0; width: 16px; height: 16px; }
+.workspace-mode-options span { display: grid; gap: 6px; }
+.workspace-mode-options strong { font-size: 15px; }
+.workspace-mode-options small { color: #bac3d1; font-size: 13px; line-height: 1.65; }
+#workspaceModeNote { margin: 16px 0 22px; color: #bac3d1; font-size: 12px; line-height: 1.6; }
+.workspace-mode-dialog footer { display: flex; justify-content: flex-end; gap: 10px; }
+.workspace-mode-dialog .workspace-mode-apply { border-color: #c75a12; background: #c75a12; color: #fff; font-weight: 600; }
+.workspace-mode-dialog .workspace-mode-apply:hover { background: #a7490d; }
+.workspace-mode-button:focus-visible, .workspace-mode-dialog button:focus-visible,
+.workspace-mode-options input:focus-visible { outline: 2px solid #e99755; outline-offset: 3px; }
+.private-workspace-notice {
+    flex-shrink: 0; box-sizing: border-box; min-width: 0;
+    margin: 12px 24px 0; padding: 11px 14px; border: 1px solid #66522d; border-radius: 8px;
+    background: #302916; color: #ffe3a0; font-size: 13px; line-height: 1.6;
+}
+html[data-theme="light"] .workspace-mode-button { color: #284b70; border-color: #a6b5c8; }
+html[data-theme="light"] .workspace-mode-button:hover { background: #e8eef7; }
+html[data-theme="light"] .workspace-mode-dialog { background: #fff; color: #172b47; border-color: #c4cedb; }
+html[data-theme="light"] .workspace-mode-options label { border-color: #c4cedb; }
+html[data-theme="light"] .workspace-mode-options label:has(input:checked) { border-color: #c75a12; background: #fff3e8; }
+html[data-theme="light"] .workspace-mode-options small, html[data-theme="light"] .workspace-mode-options legend,
+html[data-theme="light"] #workspaceModeNote { color: #53657d; }
+html[data-theme="light"] .private-workspace-notice { background: #fff6df; color: #714c08; border-color: #c89e4c; }
+@media (max-width: 650px) {
+    .workspace-mode-dialog { padding: 20px; }
+    .private-workspace-notice { margin: 8px 12px 0; }
+}
+
+.chat-panel:has(> .private-workspace-notice:not([hidden])) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+
+#projectsButton[hidden], #codeViewButton[hidden] { display: none !important; }
+
+@media (max-width: 800px) {
+    .workspace-header { gap: 10px; padding-block: 10px; }
+    .workspace-header-actions { flex-wrap: wrap; gap: 8px; max-width: 100%; }
 }

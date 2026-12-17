@@ -356,12 +356,15 @@ function workspace(options = {}) {
     let timerId = 0;
     let submit;
     const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => code,
+        document: { body: element() },
+        existingCodeState: { sources: [{ code: 'attached source' }], workingCode: '' },
         AbortController, TextDecoder, console,
         generating: false, preparingRequest: false, preflightBuilding: false,
         currentController: null, currentBalanceGbp: options.balance ?? 1,
         currentProjectId: 'project-1', currentProjectTitle: 'Example',
         currentProjectPersisted: true, hasProjectSnapshots: false,
         getBuildPlan: () => null,
+        createProjectTitle: () => 'Example', updateProjectTitle() {},
         activeTask: options.task ?? 'build-indicator', history: [], pendingImage: null,
         pendingAnalyzerExports: [], promptBuilderBypassed: false, promptReviewCompleted: false,
         token: 'test-only', activeProjectStorageKey: 'test-only',
@@ -407,6 +410,7 @@ function workspace(options = {}) {
         },
         async fetch(url, init) {
             requests.push({ url, signal: init.signal, body: JSON.parse(init.body) });
+            options.onRequest?.(url, c);
             if (url === '/api/chat/stream') {
                 if (options.chatPending) return new Promise((_, reject) => {
                     init.signal.addEventListener('abort', () => {
@@ -452,6 +456,7 @@ function workspace(options = {}) {
         'updateClearInputButton', 'updateImageUploadUi', 'scrollMessagesToBottom',
         'addModelFeedbackControls', 'renderExistingCodeAttachments', 'updateHistoryButton',
         'restoreBuildPlanPromptLoaded', 'updateProjectSizeWarning']) c[name] = () => {};
+    if (options.private) c.document.body.classList.add('workspace-private');
     vm.createContext(c);
     vm.runInContext([
         section('function isMissingAssemblyDiagnostic(', 'function currentCheckingSource('),
@@ -706,3 +711,124 @@ test('complete Build Plan response becomes ready and can progress after checking
     w.c.advanceBuildPlan(plan, 3);
     assert.equal(plan.currentIndex, 4);
 });
+
+const projectSaves = w => w.requests.filter(r => r.url === '/api/projects');
+for (const automatic of [false, true]) {
+    test(`Private suppresses project/version saves with automatic build=${automatic}`, async () => {
+        const w = workspace({ private: true, automatic });
+        w.c.currentProjectPersisted = false;
+        await w.submit();
+        assert.equal(projectSaves(w).length, 0);
+        assert.equal(w.c.currentProjectPersisted, false);
+        assert.equal(w.c.hasProjectSnapshots, false);
+        assert.equal(w.c.currentProjectId, 'project-1');
+        assert.ok(w.c.history.some(turn => turn.content === assistantText));
+        assert.equal(w.requests.some(r => r.url === '/api/preflight/build'), automatic);
+        assert.equal(await w.c.saveCurrentProject(code), false, 'explicit Private save is suppressed');
+        assert.equal(projectSaves(w).length, 0);
+    });
+
+    test(`Private response cannot save after switching to Cloud, automatic build=${automatic}`, async () => {
+        const w = workspace({ private: true, automatic, onRequest(url, c) {
+            if (url === '/api/chat/stream') c.document.body.classList.remove('workspace-private');
+        } });
+        await w.submit();
+        assert.equal(w.c.isPrivateWorkspace(), false);
+        assert.equal(projectSaves(w).length, 0);
+        assert.ok(w.c.history.some(turn => turn.content === assistantText));
+        w.c.promptInput.value = 'Continue in Cloud';
+        await w.submit();
+        assert.equal(projectSaves(w).length, 1, 'subsequent Cloud generation saves normally');
+        assert.equal(projectSaves(w)[0].body.projectId, 'project-1');
+    });
+}
+
+test('Private working code and conversation remain available to subsequent development', async () => {
+    const w = workspace({ private: true, task: 'existing-indicator', hasSource: true, automatic: false });
+    await w.submit();
+    assert.equal(w.c.existingCodeState.workingCode, code);
+    assert.equal(w.c.existingCodeState.sources[0].code, 'attached source');
+    assert.equal(w.c.history[0].content, 'Build an indicator');
+    assert.equal(projectSaves(w).length, 0);
+    w.c.promptInput.value = 'Continue using this code';
+    await w.submit();
+    const request = w.requests.filter(r => r.url === '/api/chat/stream').at(-1).body;
+    assert.equal(request.projectId, 'project-1');
+    assert.ok(request.history.some(turn => turn.content === assistantText));
+    assert.equal(request.retrievalPrompt, 'Continue using this code');
+    assert.equal(projectSaves(w).length, 0);
+});
+
+test('existing Cloud project and versions receive no Private save requests; explicit Cloud save resumes', async () => {
+    const w = workspace({ automatic: false });
+    await w.submit();
+    const savedCloudProject = JSON.stringify(projectSaves(w)[0].body);
+    const identity = w.c.currentProjectId;
+    w.c.document.body.classList.add('workspace-private');
+    w.c.promptInput.value = 'Private edits';
+    await w.submit();
+    assert.equal(await w.c.saveCurrentProject(code), false);
+    assert.equal(projectSaves(w).length, 1);
+    assert.equal(JSON.stringify(projectSaves(w)[0].body), savedCloudProject);
+    assert.equal(w.c.currentProjectId, identity);
+    assert.equal(w.c.currentProjectPersisted, true);
+    assert.equal(w.c.hasProjectSnapshots, true);
+    w.c.document.body.classList.remove('workspace-private');
+    assert.equal(projectSaves(w).length, 1, 'returning to Cloud does not save');
+    assert.equal(await w.c.saveCurrentProject(code), true);
+    assert.equal(projectSaves(w).length, 2);
+    assert.equal(projectSaves(w)[1].body.projectId, identity);
+    assert.equal(projectSaves(w)[1].body.latestCode, code);
+});
+
+for (const automatic of [false, true]) {
+    test(`Private-started build cannot save after Cloud switch, automatic=${automatic}`, async () => {
+        const w = workspace({ private: true, onRequest(url, c) {
+            if (url === '/api/preflight/build') c.document.body.classList.remove('workspace-private');
+        } });
+        assert.equal((await w.c.runPreflightBuild(code, element(), { automatic })).success, true);
+        assert.equal(projectSaves(w).length, 0);
+        assert.ok(w.c.history.some(turn => turn.content === 'Build passed'));
+        w.c.history.unshift({ role: 'user', content: 'Build this source' });
+        assert.equal(await w.c.saveCurrentProject(code), true);
+    });
+}
+
+test('Cloud response finishing in Private does not save', async () => {
+    const w = workspace({ onRequest(url, c) {
+        if (url === '/api/chat/stream') c.document.body.classList.add('workspace-private');
+    } });
+    await w.submit();
+    assert.equal(projectSaves(w).length, 0);
+    assert.ok(w.c.history.some(turn => turn.content === assistantText));
+});
+for (const switchToCloud of [false, true]) {
+    test(`Private requirements verification skips project/version save, switch to Cloud=${switchToCloud}`, async () => {
+        const w = workspace({ private: true });
+        Object.assign(w.c, {
+            requirementsValidationText: { value: 'Keep existing behaviour' },
+            requirementsValidationCode: code,
+            runRequirementsValidationButton: element(),
+            requirementsValidationModal: element(),
+            requirementsValidationStatus: { ...element(), replaceChildren() {} },
+            createWorkingIndicator() {}, updateBalance() {},
+            renderRequirementsValidationResult(message) {
+                w.c.history.push({ role: 'assistant', content: message });
+            }
+        });
+        const originalFetch = w.c.fetch;
+        w.c.fetch = async (url, init) => {
+            if (url !== '/api/requirements/validate') return originalFetch(url, init);
+            if (switchToCloud) w.c.document.body.classList.remove('workspace-private');
+            return { ok: true, json: async () => ({ message: 'Verification report', balanceGbp: 1 }) };
+        };
+        w.c.document.getElementById = () => element();
+        vm.runInContext(section('async function submitRequirementsValidation(',
+            'function renderRequirementsValidationResult('), w.c);
+        await w.c.submitRequirementsValidation({ preventDefault() {} });
+        assert.equal(projectSaves(w).length, 0);
+        assert.equal(w.c.history.at(-1).content, 'Verification report');
+        assert.equal(w.c.status.textContent, 'Verification complete · project not saved');
+        assert.equal(w.c.runRequirementsValidationButton.disabled, false);
+    });
+}
