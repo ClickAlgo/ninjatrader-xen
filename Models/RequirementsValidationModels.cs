@@ -11,4 +11,5 @@ public sealed record RequirementsValidationResult(
     string Message,
     string Model,
     int InputTokens,
-    int OutputTokens);
+    int OutputTokens,
+    int CachedInputTokens = 0);

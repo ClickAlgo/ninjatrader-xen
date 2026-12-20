@@ -2,6 +2,11 @@
   "Pricing": {
     "RetailMargin": 0.80,
     "Models": {
+      "gemini-4-hydrogen": {
+        "InputPer1M": 1.50,
+        "CachedInputPer1M": 0.075,
+        "OutputPer1M": 7.50
+      },
       "gpt-6.2-sol": {
         "InputPer1M": 2.00,
         "CachedInputPer1M": 0.10,

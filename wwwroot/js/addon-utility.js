@@ -6,6 +6,8 @@
     const form = get("addonUtilityForm");
     const code = get("addonUtilityCode");
     const file = get("addonUtilityFile");
+    const versionField = get("addonUtilityVersion");
+    const releaseNotes = get("addonUtilityReleaseNotes");
     const detected = get("addonUtilityDetected");
     const status = get("addonUtilityStatus");
     const create = get("createAddonUtilityButton");
@@ -61,6 +63,8 @@
         create.disabled = false;
         code.disabled = false;
         file.disabled = false;
+        versionField.disabled = false;
+        releaseNotes.disabled = false;
         create.textContent = "Create Add-On";
         create.hidden = false;
         create.removeAttribute("aria-busy");
@@ -113,6 +117,8 @@
         }
     });
     code.addEventListener("input", invalidate);
+    versionField.addEventListener("input", invalidate);
+    releaseNotes.addEventListener("input", invalidate);
     file.addEventListener("change", async () => {
         invalidate();
         const version = revision;
@@ -169,14 +175,27 @@
         let script;
         try { script = identify(code.value); }
         catch (error) { showSourceIssue(error); return; }
+        const packageVersion = versionField.value.trim() || "v1";
+        if (!/^[A-Za-z0-9][A-Za-z0-9._+\-]{0,49}$/.test(packageVersion)) {
+            message("Enter a version of up to 50 characters using letters, numbers, dots, hyphens, underscores or + (for example, 1.0.0).", true);
+            versionField.focus();
+            return;
+        }
+        if (releaseNotes.value.length > 4000) {
+            message("Release notes must be 4,000 characters or fewer.", true);
+            releaseNotes.focus();
+            return;
+        }
         const version = revision;
         const operation = new AbortController();
         controller = operation;
         const timeout = setTimeout(() => operation.abort(), 210_000);
-        const payload = { code: code.value, task: script.task };
+        const payload = { code: code.value, task: script.task, version: packageVersion, releaseNotes: releaseNotes.value.trim() };
         create.disabled = true;
         code.disabled = true;
         file.disabled = true;
+        versionField.disabled = true;
+        releaseNotes.disabled = true;
         create.setAttribute("aria-busy", "true");
         message("Checking code for errors…", false, "busy");
         try {
@@ -229,6 +248,8 @@
                 create.disabled = false;
                 code.disabled = false;
                 file.disabled = false;
+                versionField.disabled = false;
+                releaseNotes.disabled = false;
                 create.textContent = "Create Add-On";
                 create.removeAttribute("aria-busy");
             }

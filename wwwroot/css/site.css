@@ -241,7 +241,7 @@
     max-width: 1240px;
     margin: auto;
     padding: 96px 24px;
-    border-top: 1px solid var(--border);
+    border-top: 0;
 }
 
 .landing-video-section {
@@ -359,6 +359,14 @@
 .about-clickalgo-copy p + p {
     margin-top: 0;
 }
+
+.about-clickalgo .company-review { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 32px; padding: 24px 0; }
+.about-clickalgo .company-review-star { color: #00b67a; font-size: 2.5rem; line-height: 1; }
+.about-clickalgo .company-review > div { flex: 1 1 240px; min-width: 0; }
+.about-clickalgo .company-review strong { font-size: 1rem; }
+.about-clickalgo .company-review p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.about-clickalgo .company-review a { color: var(--text); font-size: .875rem; text-underline-offset: 4px; }
+.about-clickalgo .company-review a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
 .section-heading {
     max-width: 760px;
@@ -1077,7 +1085,7 @@
 
 .landing-section {
     max-width: 1224px;
-    padding: 112px 28px;
+    padding: 85px 28px;
     border-color: #262a30;
 }
 
@@ -1106,6 +1114,9 @@
 .signature-steps { margin: 0; padding: 0; list-style: none; }
 .signature-steps li { display: grid; grid-template-columns: 38px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid #292d33; }
 .signature-steps li > span { color: #ff7650; font-size: 10px; font-weight: 800; }
+.landing-benefit-icon { display: inline-flex; align-items: center; justify-content: center; }
+.landing-benefit-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.signature-steps li > .landing-benefit-icon { align-self: start; width: 30px; height: 30px; margin-top: 1px; color: #ff9a7d; }
 .signature-steps strong { font-size: 14px; }
 .signature-steps p { margin: 7px 0 0; color: #83878f; font-size: 12px; line-height: 1.65; }
 
@@ -1142,15 +1153,110 @@
 #why-choose-xen {
     padding-top: clamp(40px, 5vw, 64px);
     padding-bottom: clamp(40px, 5vw, 64px);
+    border-top: 0;
 }
 
-#why-choose-xen .section-heading {
-    margin-bottom: 0;
+#why-choose-xen .why-xen-card {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 40px 64px;
+    padding: clamp(28px, 4vw, 52px);
+    border: 1px solid #55433e;
+    border-top: 3px solid #ff7954;
+    border-radius: 20px;
+    background: radial-gradient(ellipse at 0 0, rgba(240, 68, 22, .13), transparent 60%), #191e26;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
 }
 
-#why-choose-xen .section-heading > p {
-    max-width: none;
-    margin: 20px 0 0;
+#why-choose-xen .eyebrow {
+    margin: 0 0 18px;
+    color: #ff9a7d;
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: .12em;
+}
+
+#why-choose-xen h2 {
+    margin: 0 0 22px;
+    color: #f5f6f8;
+    font-size: clamp(34px, 3.5vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+
+#why-choose-xen .why-xen-intro > p:last-child {
+    max-width: 39ch;
+    margin: 0;
+    color: #d5deea;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+#why-choose-xen .why-xen-benefits {
+    display: grid;
+    gap: 24px;
+}
+
+#why-choose-xen .why-xen-benefit {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 16px;
+}
+
+#why-choose-xen .why-xen-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #805343;
+    border-radius: 10px;
+    background: #362822;
+    color: #ffad94;
+}
+
+#why-choose-xen h3 {
+    margin: 2px 0 7px;
+    color: #f5f6f8;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+#why-choose-xen .why-xen-benefit p {
+    margin: 0;
+    color: #c3cedc;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+#why-choose-xen .why-xen-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-top: 24px;
+    border-top: 1px solid #45434a;
+    color: #c3cedc;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#why-choose-xen .why-xen-footer p { margin: 0; }
+#why-choose-xen .why-xen-footer strong { color: #edf0f5; font-weight: 600; }
+#why-choose-xen .why-xen-footer > span { color: #ffad94; }
+#why-choose-xen .why-xen-footer > span > span { margin: 0 6px; }
+
+@media (max-width: 800px) {
+    #why-choose-xen .why-xen-card { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    #why-choose-xen .why-xen-intro > p:last-child { max-width: 60ch; }
+}
+
+@media (max-width: 480px) {
+    #why-choose-xen .why-xen-card { padding: 26px 22px; border-radius: 16px; }
+    #why-choose-xen .why-xen-benefit { gap: 12px; }
+    #why-choose-xen .why-xen-footer { font-size: 12px; }
 }
 
 .feature-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -3893,8 +3999,14 @@ html:not([data-theme="light"]) #projectsModal .project-actions button:not(.open)
     }
 }
 /* Integrated prompt review and clarification */
-.addon-utility-dialog {
+.prompt-builder-dialog.addon-utility-dialog {
+    max-height: calc(100dvh - 48px);
     overflow-y: auto;
+}
+
+.addon-utility-dialog .feedback-form {
+    gap: 12px;
+    padding: 18px 24px 20px;
 }
 
 .addon-utility-dialog .feedback-actions {

@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+    using Microsoft.Data.SqlClient;
 using NinjaTrader_Xen.Memory;
 using NinjaTrader_Xen.Models;
 using NinjaTrader_Xen.Options;
@@ -34,6 +34,7 @@ public static class ChatEndpoints
         new(StringComparer.OrdinalIgnoreCase)
         {
             "gpt-6.2-sol",
+            "gemini-4-hydrogen",
             "claude-sonnet-5-5",
             "gpt-6.1-sol",
             "gpt-5.6-sol",
@@ -451,6 +452,7 @@ public static class ChatEndpoints
 
         var inputTokens = 0;
         var outputTokens = 0;
+        var cachedInputTokens = 0;
         var generatedCharacters = 0;
         var assistantText = new StringBuilder();
         var terminalReceived = false;
@@ -485,12 +487,13 @@ public static class ChatEndpoints
                     stopReason = streamEvent.StopReason;
                     inputTokens = streamEvent.InputTokens;
                     outputTokens = streamEvent.OutputTokens;
+                    cachedInputTokens = streamEvent.CachedInputTokens;
                 }
             }
             incomplete |= !terminalReceived;
             if (incomplete)
             {
-                var incompleteMessage = stopReason is "max_tokens" or "max_output_tokens" or "length"
+                var incompleteMessage = stopReason is "max_tokens" or "max_output_tokens" or "length" or "MAX_TOKENS"
                     ? "The response reached its output limit. Your last complete code was kept. " +
                       "Simplify the requested changes or seek developer assistance rather than repeating the same request."
                     : stopReason is "model_context_window_exceeded" or "context_length_exceeded"
@@ -532,7 +535,8 @@ public static class ChatEndpoints
                 configuration,
                 request.Model,
                 inputTokens,
-                outputTokens);
+                outputTokens,
+                cachedInputTokens);
 
             var charge = Math.Min(
                 RoundUpToBillingPrecision(totalCost),
@@ -746,7 +750,8 @@ public static class ChatEndpoints
         IConfiguration configuration,
         string model,
         int inputTokens,
-        int outputTokens)
+        int outputTokens,
+        int cachedInputTokens = 0)
     {
         var pricing = configuration
             .GetSection($"Pricing:Models:{model}")
@@ -756,7 +761,8 @@ public static class ChatEndpoints
             return 0;
 
         var wholesaleUsd =
-            inputTokens / 1_000_000m * pricing.InputPer1M +
+            (inputTokens - Math.Clamp(cachedInputTokens, 0, inputTokens)) / 1_000_000m * pricing.InputPer1M +
+            Math.Clamp(cachedInputTokens, 0, inputTokens) / 1_000_000m * (pricing.CachedInputPer1M ?? pricing.InputPer1M) +
             outputTokens / 1_000_000m * pricing.OutputPer1M;
         var usdToGbp = configuration.GetValue("Currency:UsdToGbp", 0.8m);
         var retailMargin = configuration.GetValue("Pricing:RetailMargin", 0.8m);

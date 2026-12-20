@@ -16,6 +16,7 @@ public static class ProjectEndpoints
         var group = app.MapGroup("/api/projects").RequireAuthorization();
         group.MapGet("/", List);
         group.MapGet("/{projectId:guid}", Get);
+        group.MapPost("/{projectId:guid}/addon", DownloadAddOn);
         group.MapGet("/{projectId:guid}/revisions", ListRevisions);
         group.MapGet("/{projectId:guid}/revisions/{revisionId:int}", GetRevision);
         group.MapPatch("/{projectId:guid}/revisions/{revisionId:int}/pin", SetRevisionPin);
@@ -27,6 +28,60 @@ public static class ProjectEndpoints
         group.MapDelete("/all", DeleteAll);
         group.MapDelete("/{projectId:guid}", Delete);
         return app;
+    }
+
+    private static async Task<IResult> DownloadAddOn(
+        Guid projectId,
+        PreflightBuildRequest request,
+        HttpContext context,
+        IConfiguration configuration)
+    {
+        if (!TryGetSubscriberId(context, out var subscriberId))
+            return Results.Unauthorized();
+        if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Length > 500_000)
+            return Results.BadRequest(new { message = "A complete NinjaScript source file of 500,000 characters or fewer is required." });
+
+        await using var connection = await OpenAuthorizedConnection(configuration, subscriberId);
+        if (connection is null)
+            return Results.Forbid();
+
+        // Number all snapshots before matching, exactly as ListRevisions does.
+        // Look up by source rather than using the latest project version: older
+        // assistant responses can still have an Add-On download button.
+        await using var command = new SqlCommand("""
+            SELECT CodeText,
+                   ROW_NUMBER() OVER (ORDER BY CreatedUtc, Id) AS VersionNumber
+            FROM dbo.ProjectRevisions
+            WHERE ConversationId = @ProjectId AND SubscriberId = @SubscriberId
+            ORDER BY CreatedUtc DESC, Id DESC;
+            """, connection);
+        command.Parameters.Add("@ProjectId", SqlDbType.UniqueIdentifier).Value = projectId;
+        command.Parameters.Add("@SubscriberId", SqlDbType.Int).Value = subscriberId;
+        await using var reader = await command.ExecuteReaderAsync(context.RequestAborted);
+        var version = await FindExportVersionAsync(request.Code, ReadExportSnapshots(reader, context.RequestAborted));
+        return PreflightBuildEndpoints.DownloadAddOn(request with { Version = version });
+    }
+
+    private static async IAsyncEnumerable<(long VersionNumber, string Source)> ReadExportSnapshots(
+        SqlDataReader reader,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken))
+            yield return (reader.GetInt64(1), reader.GetString(0));
+    }
+
+    internal static async Task<string> FindExportVersionAsync(
+        string source,
+        IAsyncEnumerable<(long VersionNumber, string Source)> newestFirstSnapshots)
+    {
+        // Compare with the exact source written to the ZIP (outer whitespace is trimmed).
+        var exportedSource = source.Trim();
+        await foreach (var snapshot in newestFirstSnapshots)
+        {
+            if (string.Equals(exportedSource, snapshot.Source.Trim(), StringComparison.Ordinal))
+                return $"v{snapshot.VersionNumber}";
+        }
+        return "v1";
     }
 
     private static async Task<IResult> ListRevisions(

@@ -13,8 +13,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="XEN AI">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/css/site.css?v=0.3.11">
-    <link rel="stylesheet" href="/css/landing-contrast.css?v=1.0.0">
+    <link rel="stylesheet" href="/css/site.css?v=0.3.16-section-spacing">
+    <link rel="stylesheet" href="/css/landing-contrast.css?v=1.0.6">
+    <link rel="stylesheet" href="/css/landing-models.css?v=1.0.1">
 </head>
 <body class="landing-body">
     <header class="site-header landing-header">
@@ -39,11 +40,11 @@
         <section class="landing-hero landing-hero-classic">
             <div class="landing-hero-copy">
                 <p class="eyebrow">AI development for NinjaTrader</p>
-                <h1>Turn trading ideas into NinjaScript.</h1>
+                <h1>Turn trading ideas into NinjaScript</h1>
                 <p class="lead">
                     Xen is a focused AI workspace for creating NinjaTrader strategies
-                    and indicators. Describe what you need in plain English, receive
-                    structured C# source code, then refine it through an ongoing project.
+                    and indicators Describe what you need in plain English, receive
+                    structured C# source code, then refine it through an ongoing project
                 </p>
                 <div class="landing-hero-actions">
                     <a class="button primary landing-primary-action" href="/register.html">Start with £5 free credit</a>
@@ -68,17 +69,17 @@
                     <div class="preview-tasks">
                         <span class="preview-label">PROJECT TYPE</span>
                         <strong>NinjaScript workflow</strong>
-                        <div class="preview-task active"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Build Strategy</div>
-                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Build Indicator</div>
-                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg>Existing Strategy</div>
-                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg>Existing Indicator</div>
+                        <div class="preview-task active"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>Build Strategy</div>
+                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>Build Indicator</div>
+                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z" /></svg>Existing Strategy</div>
+                        <div class="preview-task"><svg class="task-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z" /></svg>Existing Indicator</div>
                     </div>
                     <div class="preview-workspace">
                         <span class="preview-label">ACTIVE WORKSPACE</span>
                         <h2>Build Strategy</h2>
                         <div class="preview-message">
                             <span>YOU</span>
-                            Build an EMA crossover strategy with an ATR stop and configurable position size.
+                            Build an EMA crossover strategy with an ATR stop and configurable position size
                         </div>
                         <div class="preview-code">
                             <div><span>protected override void</span> OnBarUpdate()</div>
@@ -102,67 +103,135 @@
         <section class="landing-section signature-feature" id="planner">
             <div class="signature-copy">
                 <p class="eyebrow">Built-in Build Planner</p>
-                <h2>Plan complex NinjaScript projects <em>step by step.</em></h2>
-                <p>Large trading projects fail when too much is attempted in one prompt. Xen asks the questions that matter, identifies assumptions and creates an ordered plan you can build and test in stages.</p>
+                <h2>Plan complex NinjaScript projects <em>step by step</em></h2>
+                <p>Large trading projects fail when too much is attempted in one prompt Xen asks the questions that matter, identifies assumptions and creates an ordered plan you can build and test in stages</p>
                 <ol class="signature-steps">
-                    <li><span>01</span><div><strong>Clarify the specification</strong><p>Answer up to three focused questions about behaviour that affects the implementation.</p></div></li>
-                    <li><span>02</span><div><strong>Receive an ordered Build Plan</strong><p>Turn the idea into focused prompts with dependencies and assumptions made clear.</p></div></li>
-                    <li><span>03</span><div><strong>Build and test progressively</strong><p>Complete each stage with Build Add-On, then install and test it in NinjaTrader without losing project context.</p></div></li>
+                    <li><span class="landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /><path d="M8 10h8M8 14h5" /></svg></span><div><strong>Clarify the specification</strong><p>Answer up to three focused questions about behaviour that affects the implementation</p></div></li>
+                    <li><span class="landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3" /></svg></span><div><strong>Receive an ordered Build Plan</strong><p>Turn the idea into focused prompts with dependencies and assumptions made clear</p></div></li>
+                    <li><span class="landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></svg></span><div><strong>Build and test progressively</strong><p>Complete each stage with Build Add-On, then install and test it in NinjaTrader without losing project context</p></div></li>
                 </ol>
             </div>
             <div class="planner-preview" aria-label="Example Xen Build Plan">
                 <div class="planner-preview-head"><div><span class="preview-label">XEN BUILD PLANNER</span><strong>Opening range breakout</strong></div><span>3 stages</span></div>
-                <div class="planner-question"><small>CLARIFYING QUESTION</small><strong>How should the strategy behave after the daily loss limit is reached?</strong><p>Disable new entries until the next trading session.</p></div>
+                <div class="planner-question"><small>CLARIFYING QUESTION</small><strong>How should the strategy behave after the daily loss limit is reached?</strong><p>Disable new entries until the next trading session</p></div>
                 <div class="planner-stage complete"><span>✓</span><div><small>STAGE 1</small><strong>Session range and entry signals</strong></div><em>Ready</em></div>
                 <div class="planner-stage active"><span>2</span><div><small>STAGE 2</small><strong>Stops, targets and position sizing</strong></div><em>Next</em></div>
                 <div class="planner-stage"><span>3</span><div><small>STAGE 3</small><strong>Daily limits and trade management</strong></div><em>Planned</em></div>
             </div>
         </section>
 
+        <figure class="landing-section landing-product-screenshot">
+            <img src="https://res.cloudinary.com/dz5uss0lx/image/upload/v1797752099/AI/ninjatrader-xen-1000_kpbccv.webp"
+                 alt="NinjaTrader Xen workspace with a NinjaScript project open for development and review"
+                 loading="lazy">
+            <figcaption>The NinjaTrader Xen workspace with a NinjaScript project open for development and review</figcaption>
+        </figure>
+
         <section class="landing-section" id="features">
             <div class="section-heading centered-heading">
                 <p class="eyebrow">More than code generation</p>
-                <h2>Build, review and improve NinjaScript in one workspace.</h2>
-                <p>Move from a rough idea to source you can review, build into an add-on and test—without losing the reasoning behind the project.</p>
+                <h2>Build, review and improve NinjaScript in one workspace</h2>
+                <p>Move from a rough idea to source you can review, build into an add-on and test—without losing the reasoning behind the project</p>
             </div>
             <div class="feature-bento">
                 <article class="feature-card feature-card-wide verification-card">
-                    <div class="feature-card-copy"><span class="feature-kicker">Requirements Verification</span><h3>Check the result against what you asked for.</h3><p>Xen audits the latest complete source against your original request or active Build Plan, then identifies implemented, partial and missing requirements.</p></div>
+                    <div class="feature-card-copy"><span class="feature-kicker">Requirements Verification</span><h3>Check the result against what you asked for</h3><p>Xen audits the latest complete source against your original request or active Build Plan, then identifies implemented, partial and missing requirements</p></div>
                     <div class="verification-list"><div class="passed"><span>✓</span><strong>Entry rules</strong><small>Implemented</small></div><div class="passed"><span>✓</span><strong>ATR risk controls</strong><small>Implemented</small></div><div class="partial"><span>!</span><strong>Session reset</strong><small>Review suggested</small></div></div>
                 </article>
-                <article class="feature-card"><span class="feature-icon">&lt;/&gt;</span><h3>Build new tools</h3><p>Create strategies and indicators with readable NinjaScript source and configurable parameters.</p></article>
-                <article class="feature-card"><span class="feature-icon">↻</span><h3>Improve existing code</h3><p>Paste or upload a project to explain, modify or repair it while keeping its context.</p></article>
-                <article class="feature-card"><span class="feature-icon">⇄</span><h3>Convert platforms</h3><p>Translate C#, MetaTrader or Pine Script tools into NinjaTrader 8 where the APIs support an equivalent.</p></article>
-                <article class="feature-card"><span class="feature-icon">◇</span><h3>Choose your model</h3><p>Select a supported coding or reasoning model to balance capability, speed and usage cost.</p></article>
+                <article class="feature-card"><h3>Build new tools</h3><p>Create strategies and indicators with readable NinjaScript source and configurable parameters</p></article>
+                <article class="feature-card"><h3>Improve existing code</h3><p>Paste or upload a project to explain, modify or repair it while keeping its context</p></article>
+                <article class="feature-card"><h3>Convert platforms</h3><p>Translate C#, MetaTrader or Pine Script tools into NinjaTrader 8 where the APIs support an equivalent</p></article>
+                <article class="feature-card"><h3>Choose your model</h3><p>Select a supported coding or reasoning model to balance capability, speed and usage cost</p></article>
             </div>
         </section>
 
-        <figure class="landing-section landing-product-screenshot">
-            <img src="https://res.cloudinary.com/dz5uss0lx/image/upload/v1789639148/NinjaTrader/ninja-xen_o6lbob.png"
-                alt="NinjaTrader Xen workspace with a NinjaScript project open for development and review"
-                loading="lazy">
-            <figcaption>The NinjaTrader Xen workspace with a NinjaScript project open for development and review.</figcaption>
-        </figure>
-
         <section class="landing-section" id="why-choose-xen" aria-labelledby="why-choose-xen-title">
-            <div class="section-heading">
-                <h2 id="why-choose-xen-title">Why choose Xen?</h2>
-                <p>GPT and Claude can write trading code. NinjaTrader Xen brings a choice of AI models into a workspace built for NinjaScript development, with guided planning, compiler checks, AI-assisted error repair, requirements checks, saved projects, source history and analysis of uploaded Strategy Analyzer reports. Drawing on ClickAlgo’s trading software experience since 2014, it helps you move from an idea to code you can review, test and improve, with pay-as-you-go pricing and no monthly subscription.</p>
+            <div class="why-xen-card">
+                <div class="why-xen-intro">
+                    <p class="eyebrow">Built around your NinjaScript projects</p>
+                    <h2 id="why-choose-xen-title">Why choose Xen?</h2>
+                    <p>Take your trading idea further with AI and a workspace built for NinjaTrader Plan, build and refine your code with the tools to keep your project moving</p>
+                </div>
+                <div class="why-xen-benefits">
+                    <div class="why-xen-benefit">
+                        <span class="why-xen-icon landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" /></svg></span>
+                        <div><h3>Your choice of AI model</h3><p>Choose from multiple AI models to suit your task, preferred working style and budget You decide which model to use</p></div>
+                    </div>
+                    <div class="why-xen-benefit">
+                        <span class="why-xen-icon landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 12 2 2 4-4M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" /></svg></span>
+                        <div><h3>Support through every stage</h3><p>Go from guided planning to compiler checks, AI-assisted error repair and requirements reviews, all in one workspace</p></div>
+                    </div>
+                    <div class="why-xen-benefit">
+                        <span class="why-xen-icon landing-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7M12 7v5l3 2" /></svg></span>
+                        <div><h3>Keep building on your work</h3><p>Return to saved projects and source history, then explore uploaded Strategy Analyzer reports to inform your next changes</p></div>
+                    </div>
+                </div>
+                <div class="why-xen-footer">
+                    <p>Built on <strong>ClickAlgo’s trading software experience since 2014</strong></p>
+                    <span>Pay as you go <span aria-hidden="true">&middot;</span> No monthly subscription</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section model-lineup" id="models" aria-labelledby="models-title">
+            <div class="model-lineup-heading">
+                <div><p class="eyebrow">Your AI lineup</p><h2 id="models-title">More choice<br><em>More ways to build</em></h2></div>
+                <p>From your first indicator to a complex strategy, choose the AI that fits the work Coding, reasoning and visual analysis, all in your NinjaScript workspace</p>
+            </div>
+            <div class="model-lineup-grid">
+                <article class="model-card model-card-featured">
+                    <div class="model-card-top"><span class="model-provider">OpenAI</span><span class="model-tag">Default choice</span></div>
+                    <h3>GPT Sol 6.2</h3><p class="model-pitch">Your everyday building partner</p>
+                    <p>Turn ideas into strategies and indicators, then refine the details as your project grows</p>
+                    <span class="model-use">Build &amp; improve</span>
+                </article>
+                <article class="model-card model-card-advanced">
+                    <div class="model-card-top"><span class="model-provider">Anthropic</span><span class="model-tag">Complex projects</span></div>
+                    <h3>Claude Opus 5.5</h3><p class="model-pitch">Think through the hard parts</p>
+                    <p>Work through demanding requirements, detailed code reviews and intricate NinjaScript repairs</p>
+                    <span class="model-use">Deep review &amp; reasoning</span>
+                </article>
+                <article class="model-card">
+                    <div class="model-card-top"><span class="model-provider">Google</span><span class="model-tag">Visual analysis</span></div>
+                    <h3>Gemini 4 Hydrogen</h3><p class="model-pitch">Bring the bigger picture</p>
+                    <p>Develop NinjaScript and explore uploaded screenshots alongside your code and requirements</p>
+                    <span class="model-use">Code &amp; screenshots</span>
+                </article>
+                <article class="model-card">
+                    <div class="model-card-top"><span class="model-provider">Anthropic</span><span class="model-tag">Iterative development</span></div>
+                    <h3>Claude Sonnet 5.5</h3><p class="model-pitch">Keep your project moving</p>
+                    <p>Make focused changes, understand existing logic and work through debugging step by step</p>
+                    <span class="model-use">Refine &amp; debug</span>
+                </article>
+                <article class="model-card">
+                    <div class="model-card-top"><span class="model-provider">OpenAI</span><span class="model-tag">Low cost</span></div>
+                    <h3>GPT Luna 6</h3><p class="model-pitch">Small tasks Lighter spend</p>
+                    <p>Put your credit to work on smaller edits, quick questions and straightforward NinjaScript tasks</p>
+                    <span class="model-use">Quick edits &amp; questions</span>
+                </article>
+                <article class="model-card model-card-legacy">
+                    <div class="model-card-top"><span class="model-provider">OpenAI</span><span class="model-tag">Legacy</span></div>
+                    <h3>GPT Sol 6.1</h3><p class="model-pitch">A familiar option, still available</p>
+                    <p>Continue with the earlier Sol model Enable Legacy models in the model selector settings</p>
+                    <span class="model-use">Continue earlier work</span>
+                </article>
+            </div>
+            <div class="model-lineup-footer">
+                <p><strong>One workspace A choice of AI</strong><span>Pay as you go, with no monthly subscription</span></p>
             </div>
         </section>
 
         <section class="landing-section pricing-feature" id="pricing">
             <div class="pricing-copy">
                 <p class="eyebrow">Pay as you go</p>
-                <h2>Use Xen when you need it. <em>Not every month.</em></h2>
-                <p>Add credit from £1 and pay for the AI usage behind your work. Your workspace shows the balance and warns you when it is running low.</p>
+                <h2>Use Xen when you need it <em>Not every month</em></h2>
+                <p>Add credit from £1 and pay for the AI usage behind your work Your workspace shows the balance and warns you when it is running low</p>
                 <div class="pricing-points"><span>✓ No subscription</span><span>✓ Top up securely</span><span>✓ Choose the cost of each model</span></div>
-                <a class="button primary landing-primary-action" href="/register.html">Claim £5 introductory credit <span aria-hidden="true">→</span></a>
             </div>
             <div class="credit-card-preview">
                 <div class="credit-card-top"><span>YOUR XEN CREDIT</span><span class="live-indicator"><i></i>Available</span></div>
                 <strong class="credit-balance">£9.84</strong>
-                <p>Use your balance across strategies, indicators, existing code and conversions.</p>
+                <p>Use your balance across strategies, indicators, existing code and conversions</p>
                 <div class="credit-topups"><span>£1</span><span>£5</span><span class="selected">£10</span><span>£25</span></div>
                 <div class="credit-card-bottom"><span>Secure checkout</span><strong>No recurring charge</strong></div>
             </div>
@@ -171,16 +240,21 @@
         <section class="landing-section about-clickalgo">
             <div class="section-heading">
                 <p class="eyebrow">About ClickAlgo</p>
-                <h2>Built by people with over 10 years of trading-software experience.</h2>
+                <h2>Building trading software since 2014</h2>
             </div>
             <div class="about-clickalgo-copy">
-                <p>ClickAlgo has spent more than a decade building software tools for traders. NinjaTrader Xen brings that practical experience to AI-assisted development, helping traders turn their ideas into NinjaScript they can review, test and improve.</p>
-                <p>We do not promote “set and forget” AI bots, 24/7 profit claims or exaggerated returns. We provide professional development tools that help traders do the work properly and make their own informed decisions.</p>
+                <p>ClickAlgo has spent more than a decade building software tools for traders NinjaTrader Xen brings that practical experience to AI-assisted development, helping traders turn their ideas into NinjaScript they can review, test and improve</p>
+                <p>We do not promote “set and forget” AI bots, 24/7 profit claims or exaggerated returns We provide professional development tools that help traders do the work properly and make their own informed decisions</p>
+            </div>
+            <div class="company-review" aria-label="ClickAlgo company reviews">
+                <span class="company-review-star" aria-hidden="true">★</span>
+                <div><strong>4.5 / 5 on Trustpilot</strong><p>Based on 376 reviews of ClickAlgo across its trading software and services</p></div>
+                <a href="https://www.trustpilot.com/review/clickalgo.com" target="_blank" rel="noopener noreferrer">Read customer reviews <span aria-hidden="true">↗</span></a>
             </div>
         </section>
 
         <section class="landing-section landing-video-section" id="overview">
-            <div class="landing-video-heading"><div><p class="eyebrow">One-minute product overview</p><h2>See the workflow in action.</h2></div><div class="landing-video-intro"><p>See how Xen turns a plain-English idea into NinjaScript, plans complex projects, checks generated code and helps repair build errors.</p><a class="button" href="/register.html">Start building</a></div></div>
+            <div class="landing-video-heading"><div><p class="eyebrow">One-minute product overview</p><h2>See the workflow in action</h2></div><div class="landing-video-intro"><p>See how Xen turns a plain-English idea into NinjaScript, plans complex projects, checks generated code and helps repair build errors</p></div></div>
             <div class="landing-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/8rbgZM8T9og?rel=0" title="NinjaTrader Xen product overview" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
         </section>
 
@@ -191,28 +265,36 @@
             </div>
             <div class="faq-grid">
                 <article>
+                    <h3>Can I develop my strategy code and ideas in Private mode?</h3>
+                    <p>In Private mode, your code is not saved as a project Choose Cloud mode if you want Xen to save backups and version history for multiple projects</p>
+                </article>
+                <article>
+                    <h3>Which AI models can I choose?</h3>
+                    <p>Choose GPT Sol 6.2 (the default), Claude Opus 5.5, Gemini 4 Hydrogen, Claude Sonnet 5.5 or GPT Luna 6 (low cost) GPT Sol 6.1 is also available as a Legacy option through the model selector settings</p>
+                </article>
+                <article>
                     <h3>Do I need to know C#?</h3>
-                    <p>You can describe a project in plain English, but some NinjaTrader and trading-system knowledge is important when reviewing and testing it.</p>
+                    <p>You can describe a project in plain English, but some NinjaTrader and trading-system knowledge is important when reviewing and testing it</p>
                 </article>
                 <article>
                     <h3>Does Xen compile the code?</h3>
-                    <p>Yes. Build Add-On compiles the source against the installed NinjaTrader assemblies. After a successful build, download and install the add-on in NinjaTrader without another manual compilation step. Backtesting and simulation remain essential before live use.</p>
+                    <p>Yes Build Add-On compiles the source against the installed NinjaTrader assemblies After a successful build, download and install the add-on in NinjaTrader without another manual compilation step Backtesting and simulation remain essential before live use</p>
                 </article>
                 <article>
                     <h3>Can I continue an existing project?</h3>
-                    <p>Yes. Xen saves project conversations and generated responses so you can reopen them and request further changes.</p>
+                    <p>Yes Xen saves project conversations and generated responses so you can reopen them and request further changes</p>
                 </article>
                 <article>
                     <h3>Does Xen provide trading advice?</h3>
-                    <p>No. Xen assists with software development. Generated code and trading logic must be independently reviewed and tested before use.</p>
+                    <p>No Xen assists with software development Generated code and trading logic must be independently reviewed and tested before use</p>
                 </article>
             </div>
         </section>
 
         <section class="landing-cta">
             <p class="eyebrow">Build with a clearer process</p>
-            <h2>Start your next NinjaScript project.</h2>
-            <p>Create an account, receive £5 introductory credit and start building without a subscription.</p>
+            <h2>Start your next NinjaScript project</h2>
+            <p>Create an account, receive £5 introductory credit and start building without a subscription</p>
             <a class="button primary landing-primary-action" href="/register.html">Create account and get £5 credit <span aria-hidden="true">→</span></a>
         </section>
     </main>
@@ -225,38 +307,38 @@
             </div>
             <section class="landing-footer-copy" aria-label="Risk and trademark information">
                 <p>
-                    Xen is an AI-assisted software-development tool. It does not provide financial,
+                    Xen is an AI-assisted software-development tool It does not provide financial,
                     investment or trading advice, and no generated source code, explanation or example
-                    should be treated as a recommendation to buy, sell or hold any financial instrument.
-                    AI-generated output may be incomplete, inaccurate or unsuitable for live trading.
+                    should be treated as a recommendation to buy, sell or hold any financial instrument
+                    AI-generated output may be incomplete, inaccurate or unsuitable for live trading
                     You are responsible for independently reviewing, backtesting and testing
-                    all generated code in simulation before use.
+                    all generated code in simulation before use
                 </p>
                 <p>
                     Futures, options, foreign exchange and stock trading involve substantial risk and
-                    are not suitable for every investor. Market conditions, volatility, liquidity and
-                    execution can cause losses, including losses greater than anticipated. Only trade
-                    with risk capital you can afford to lose. Past performance is not necessarily
-                    indicative of future results.
+                    are not suitable for every investor Market conditions, volatility, liquidity and
+                    execution can cause losses, including losses greater than anticipated Only trade
+                    with risk capital you can afford to lose Past performance is not necessarily
+                    indicative of future results
                 </p>
                 <p>
                     <strong>CFTC Rule 4.41:</strong> Hypothetical or simulated performance results have
-                    certain limitations. Unlike an actual performance record, simulated results do not
-                    represent actual trading. Since trades have not been executed, results may have
-                    under- or over-compensated for the impact of market factors such as lack of liquidity.
-                    Simulated trading programs are also generally designed with the benefit of hindsight.
+                    certain limitations Unlike an actual performance record, simulated results do not
+                    represent actual trading Since trades have not been executed, results may have
+                    under- or over-compensated for the impact of market factors such as lack of liquidity
+                    Simulated trading programs are also generally designed with the benefit of hindsight
                     No representation is made that any account will or is likely to achieve profits or
-                    losses similar to those shown.
+                    losses similar to those shown
                 </p>
                 <p class="landing-footer-trademark">
-                    NinjaTrader&reg; is a registered trademark of NinjaTrader Group, LLC. No NinjaTrader
+                    NinjaTrader&reg; is a registered trademark of NinjaTrader Group, LLC No NinjaTrader
                     company has any affiliation with the owner, developer or provider of the products or
                     services described herein, or any interest, ownership or otherwise, in any such product
-                    or service, or endorses, recommends or approves any such product or service.
+                    or service, or endorses, recommends or approves any such product or service
                 </p>
             </section>
             <div class="landing-footer-bottom">
-                <p>&copy; 2026 ClickAlgo Limited. All rights reserved.</p>
+                <p>&copy; 2026 ClickAlgo Limited All rights reserved</p>
                 <nav class="landing-footer-links" aria-label="Legal">
                     <a href="/disclaimer.html">Risk Disclaimer</a>
                     <span aria-hidden="true">&bull;</span>

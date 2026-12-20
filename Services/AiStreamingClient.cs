@@ -21,7 +21,7 @@ public sealed class AiStreamingClient(
         string prompt,
         AiImage? image,
         int maximumOutputTokens,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool disableReasoning = false)
     {
         model = ModelCompatibility.Resolve(model);
         var provider = FindProvider(model)
@@ -33,6 +33,10 @@ public sealed class AiStreamingClient(
             throw new InvalidOperationException(
                 $"{provider.DisplayName} is not configured.");
         }
+
+        if (disableReasoning)
+            return provider.StreamWithoutReasoningAsync(model, systemPrompt, history,
+                prompt, image, maximumOutputTokens, cancellationToken);
 
         return provider.StreamAsync(
             model,
@@ -63,6 +67,13 @@ public interface IAiStreamingProvider
         AiImage? image,
         int maximumOutputTokens,
         CancellationToken cancellationToken);
+
+    // Providers must opt in explicitly so classifier calls cannot silently enable reasoning.
+    IAsyncEnumerable<AiStreamEvent> StreamWithoutReasoningAsync(
+        string model, string systemPrompt, IReadOnlyList<ChatTurn> history,
+        string prompt, AiImage? image, int maximumOutputTokens,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException("This provider does not support disabling reasoning.");
 }
 
 public sealed record AiStreamEvent(
@@ -71,4 +82,5 @@ public sealed record AiStreamEvent(
     int OutputTokens,
     bool Completed,
     string? StopReason = null,
-    bool Incomplete = false);
+    bool Incomplete = false,
+    int CachedInputTokens = 0);

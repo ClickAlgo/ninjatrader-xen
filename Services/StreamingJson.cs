@@ -8,7 +8,8 @@ internal static class StreamingJson
     public static async IAsyncEnumerable<JsonElement> ReadSse(
         HttpResponseMessage response,
         [EnumeratorCancellation] CancellationToken cancellationToken,
-        TimeSpan? idleTimeout = null)
+        TimeSpan? idleTimeout = null,
+        bool strictJson = false)
     {
         await using var stream =
             await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -60,6 +61,8 @@ internal static class StreamingJson
             }
             catch (JsonException)
             {
+                if (strictJson)
+                    throw;
                 continue;
             }
 

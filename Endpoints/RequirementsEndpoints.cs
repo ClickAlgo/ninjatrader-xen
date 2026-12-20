@@ -24,6 +24,7 @@ public static class RequirementsEndpoints
         new(StringComparer.OrdinalIgnoreCase)
         {
             "gpt-6.2-sol",
+            "gemini-4-hydrogen",
             "claude-sonnet-5-5",
             "gpt-6.1-sol",
             "gpt-5.6-sol",
@@ -143,7 +144,8 @@ public static class RequirementsEndpoints
             configuration,
             request.Model,
             result.InputTokens,
-            result.OutputTokens);
+            result.OutputTokens,
+            result.CachedInputTokens);
         var charge = Math.Min(RoundUp(totalCost), balance);
         if (charge > 0)
             await DeductBalance(connectionString, subscriberId, charge);
@@ -251,7 +253,8 @@ public static class RequirementsEndpoints
         IConfiguration configuration,
         string model,
         int inputTokens,
-        int outputTokens)
+        int outputTokens,
+        int cachedInputTokens = 0)
     {
         var pricing = configuration
             .GetSection($"Pricing:Models:{model}")
@@ -260,7 +263,8 @@ public static class RequirementsEndpoints
             return 0;
 
         var wholesaleUsd =
-            inputTokens / 1_000_000m * pricing.InputPer1M +
+            (inputTokens - Math.Clamp(cachedInputTokens, 0, inputTokens)) / 1_000_000m * pricing.InputPer1M +
+            Math.Clamp(cachedInputTokens, 0, inputTokens) / 1_000_000m * (pricing.CachedInputPer1M ?? pricing.InputPer1M) +
             outputTokens / 1_000_000m * pricing.OutputPer1M;
         var usdToGbp = configuration.GetValue("Currency:UsdToGbp", 0.8m);
         var retailMargin = configuration.GetValue("Pricing:RetailMargin", 0.8m);

@@ -122,6 +122,14 @@ builder.Services.AddHttpClient("openai", client =>
     if (!string.IsNullOrWhiteSpace(apiKey))
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 });
+builder.Services.AddHttpClient("gemini", client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["Gemini:BaseUrl"] ?? "https://generativelanguage.googleapis.com/");
+    var apiKey = builder.Configuration["Gemini:ApiKey"];
+    if (!string.IsNullOrWhiteSpace(apiKey))
+        client.DefaultRequestHeaders.Add("x-goog-api-key", apiKey);
+});
 builder.Services.AddHttpClient("claude", client =>
 {
     client.BaseAddress = new Uri(
@@ -159,6 +167,7 @@ builder.Services.AddHttpClient("moonshot", client =>
 });
 builder.Services.AddSingleton<IAiStreamingProvider, OpenAiStreamingClient>();
 builder.Services.AddSingleton<IAiStreamingProvider, ClaudeStreamingClient>();
+builder.Services.AddSingleton<IAiStreamingProvider, GeminiStreamingClient>();
 builder.Services.AddSingleton<IAiStreamingProvider, DeepSeekStreamingClient>();
 builder.Services.AddSingleton<IAiStreamingProvider, MoonshotStreamingClient>();
 builder.Services.AddSingleton<AiStreamingClient>();

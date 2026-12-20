@@ -37,6 +37,7 @@ public sealed class RequirementsValidationService(
             var response = new StringBuilder();
             var inputTokens = 0;
             var outputTokens = 0;
+            var cachedInputTokens = 0;
             var terminalReceived = false;
             var incomplete = false;
             await foreach (var streamEvent in aiClient.StreamAsync(
@@ -56,6 +57,7 @@ public sealed class RequirementsValidationService(
                     incomplete |= streamEvent.Incomplete;
                     inputTokens = streamEvent.InputTokens;
                     outputTokens = streamEvent.OutputTokens;
+                    cachedInputTokens = streamEvent.CachedInputTokens;
                 }
             }
 
@@ -75,7 +77,8 @@ public sealed class RequirementsValidationService(
                 response.ToString().Trim(),
                 request.Model,
                 inputTokens,
-                outputTokens);
+                outputTokens,
+                cachedInputTokens);
         }
 
         throw new InvalidOperationException(

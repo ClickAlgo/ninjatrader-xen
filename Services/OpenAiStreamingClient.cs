@@ -25,14 +25,28 @@ public sealed class OpenAiStreamingClient(
         model.Equals("gpt-6.2-sol", StringComparison.OrdinalIgnoreCase) ||
         model.Equals("gpt-6-luna", StringComparison.OrdinalIgnoreCase);
 
-    public async IAsyncEnumerable<AiStreamEvent> StreamAsync(
+    public IAsyncEnumerable<AiStreamEvent> StreamAsync(
+        string model, string systemPrompt, IReadOnlyList<ChatTurn> history,
+        string prompt, AiImage? image, int maximumOutputTokens,
+        CancellationToken cancellationToken) =>
+        StreamCoreAsync(model, systemPrompt, history, prompt, image,
+            maximumOutputTokens, cancellationToken, false);
+
+    public IAsyncEnumerable<AiStreamEvent> StreamWithoutReasoningAsync(
+        string model, string systemPrompt, IReadOnlyList<ChatTurn> history,
+        string prompt, AiImage? image, int maximumOutputTokens,
+        CancellationToken cancellationToken) =>
+        StreamCoreAsync(model, systemPrompt, history, prompt, image,
+            maximumOutputTokens, cancellationToken, true);
+
+    private async IAsyncEnumerable<AiStreamEvent> StreamCoreAsync(
         string model,
         string systemPrompt,
         IReadOnlyList<ChatTurn> history,
         string prompt,
         AiImage? image,
         int maximumOutputTokens,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+        [EnumeratorCancellation] CancellationToken cancellationToken, bool disableReasoning)
     {
         var input = new List<object>
         {
@@ -80,13 +94,15 @@ public sealed class OpenAiStreamingClient(
         }
         input.Add(new { role = "user", content = userContent });
 
-        var body = new
+        var body = new Dictionary<string, object>
         {
-            model,
-            stream = true,
-            max_output_tokens = Math.Min(maximumOutputTokens, ResponseLimits.ForModel(configuration, model)),
-            input
+            ["model"] = model,
+            ["stream"] = true,
+            ["max_output_tokens"] = Math.Min(maximumOutputTokens, ResponseLimits.ForModel(configuration, model)),
+            ["input"] = input
         };
+
+        if (disableReasoning) body["reasoning"] = new { effort = "none" };
 
         using var response = await SendAsync(body, cancellationToken);
         var terminalReceived = false;

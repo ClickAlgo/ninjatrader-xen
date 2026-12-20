@@ -68,16 +68,16 @@ test('generation defaults, visibility, family switching and reload stay synchron
     for (const preference of [undefined, 'bad', 'established']) {
         const w = modelSettings(preference ? { nx_model_generation: preference } : {});
         assert.deepEqual(w.visible(), preference === 'established'
-            ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6.1-sol', 'gpt-5.6-luna']
-            : ['gpt-6.2-sol', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6-luna']);
-        w.c.modelSelect.value = 'gpt-5.6-luna';
+            ? ['claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna', 'gpt-6.1-sol']
+            : ['gpt-6.2-sol', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna']);
+        w.c.modelSelect.value = 'gpt-6-luna';
         w.c.setModelGeneration('latest', true);
         assert.equal(w.c.modelSelect.value, 'gpt-6-luna');
-        assert.deepEqual(w.visible(), ['gpt-6.2-sol', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6-luna']);
+        assert.deepEqual(w.visible(), ['gpt-6.2-sol', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna']);
         w.storage.set('nx_selected_model', w.c.modelSelect.value);
         assert.equal(modelSettings(Object.fromEntries(w.storage)).c.modelSelect.value, 'gpt-6-luna');
         w.c.setModelGeneration('established', true);
-        assert.equal(w.c.modelSelect.value, 'gpt-5.6-luna');
+        assert.equal(w.c.modelSelect.value, 'gpt-6-luna');
         w.c.modelSelect.value = 'gpt-6.1-sol';
         w.c.setModelGeneration('latest', true);
         assert.equal(w.c.modelSelect.value, 'gpt-6.2-sol');
@@ -88,10 +88,12 @@ test('generation defaults, visibility, family switching and reload stay synchron
 });
 
 test('saved selections survive reload and retired aliases resolve directly to Sol 6.1', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
         const w = modelSettings({ nx_selected_model: model, nx_model_generation: 'latest' });
-        assert.equal(w.c.modelSelect.value, model);
-        assert.ok(w.visible().includes(model));
+        const expected = model === 'gpt-5.6-sol' ? 'gpt-6.2-sol'
+            : model === 'gpt-5.6-luna' ? 'gpt-6-luna' : model;
+        assert.equal(w.c.modelSelect.value, expected);
+        assert.ok(w.visible().includes(expected));
     }
     for (const alias of ['gpt-6-sol', 'gpt-5.3-codex', 'GPT-6-SOL']) {
         const w = modelSettings({ nx_selected_model: alias, nx_model_generation: 'latest' });
@@ -111,7 +113,7 @@ test('new and existing customers without a Settings choice default to latest GPT
 });
 
 test('compiler repair never changes selected model, including when an obsolete override is passed', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
         let submitted = false;
         const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => 'uploaded source', generating: false, modelSelect: { value: model }, promptInput: {}, status: {},
             preflightRepairPromptPrefix: 'Repair', formatPreflightErrors: () => 'CS1000', updateClearInputButton() {},
@@ -124,13 +126,15 @@ test('compiler repair never changes selected model, including when an obsolete o
 });
 
 test('reopening projects synchronizes generation without rewriting the saved project model', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-5.3-codex', 'gpt-6-sol']) {
+    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'gpt-5.3-codex', 'gpt-6-sol']) {
         const w = modelSettings({ nx_model_generation: 'latest' });
         w.c.project = { model };
         w.c.rememberSelectedModel = () => w.storage.set('nx_selected_model', w.c.modelSelect.value);
         w.c.updateModelCostBadge = w.c.updateImageUploadUi = w.c.updateProjectSizeWarning = () => {};
         vm.runInNewContext(section('    const projectModel = replaceLegacyModel(project.model);', '    messages.innerHTML = "";'), w.c);
-        const expected = ['gpt-5.3-codex', 'gpt-6-sol'].includes(model) ? 'gpt-6.1-sol' : model;
+        const expected = model === 'gpt-5.6-sol' ? 'gpt-6.2-sol'
+            : model === 'gpt-5.6-luna' ? 'gpt-6-luna'
+            : ['gpt-5.3-codex', 'gpt-6-sol'].includes(model) ? 'gpt-6.1-sol' : model;
         assert.equal(w.c.modelSelect.value, expected);
         assert.ok(w.visible().includes(expected));
         assert.equal(w.c.project.model, model);
@@ -138,7 +142,7 @@ test('reopening projects synchronizes generation without rewriting the saved pro
     }
 });
 
-for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
+for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
     test('repair chat and newly saved project use selected model: ' + model, async () => {
         const w = workspace({ repair: true, model });
         await w.submit();
@@ -198,6 +202,42 @@ test('unfinished fenced code stays in a labelled code box with copy but no build
     assert.equal(actions, 0);
     assert.equal(context.extractLatestCodeBlock('```csharp\n' + partial + '\n```'), '');
 });
+
+for (const incomplete of [false, true]) {
+    test(`Gemini response uses normal code controls only when complete: incomplete=${incomplete}`, () => {
+        let recovery = 0;
+        const groups = [];
+        const element = () => ({ children: [], setAttribute() {}, addEventListener() {},
+            append(...items) { this.children.push(...items); } });
+        const context = {
+            activeTask: 'build-indicator',
+            document: { createElement: element },
+            appendProse() {}, decorateRequirementsMatch() {}, appendCodeBlock() {},
+            appendIncompleteRecoveryAction() { recovery++; },
+            createCopyCodeButton() { return { textContent: 'Copy code' }; },
+            unsupportedNinjaScriptType() { return null; }
+        };
+        vm.runInNewContext([
+            section('function renderStructuredResponse(', 'function renderBacktestReport('),
+            section('function looksLikeCompleteNinjaScript(', 'function openExistingCodeModal('),
+            section('function responseHasIncompleteCode(', 'function isGeneratedRepairPrompt('),
+            section('function appendResponseCodeActions(', 'function hasSuccessfulBuildForCode(')
+        ].join('\n'), context);
+        const container = { textContent: '', append(...items) { groups.push(...items); } };
+        context.renderStructuredResponse(container,
+            (incomplete ? '> Xen: Response incomplete. Stopped before finishing.\n\n' : '') +
+            '```csharp\npublic class Example : Indicator { void OnStateChange() {} }\n```');
+        assert.equal(recovery, incomplete ? 1 : 0);
+        const actions = groups.find(group => group.className === 'code-actions response-code-actions');
+        if (incomplete) {
+            assert.equal(actions, undefined);
+        } else {
+            assert.deepEqual(actions.children.map(button => button.textContent),
+                ['Copy code', 'Download .cs', 'Download Add-On', 'Check NinjaScript Errors', 'Verify requirements']);
+            assert.equal(actions.children.find(button => button.textContent === 'Download Add-On').hidden, false);
+        }
+    });
+}
 
 test('balanced complete source accepts braces in comments and verbatim strings', () => {
     const context = {};

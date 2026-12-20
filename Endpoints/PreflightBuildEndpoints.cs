@@ -33,7 +33,7 @@ public static class PreflightBuildEndpoints
         return app;
     }
 
-    private static IResult DownloadAddOn(
+    internal static IResult DownloadAddOn(
         PreflightBuildRequest request)
     {
         if (!AllowedTasks.Contains(request.Task))
@@ -53,6 +53,15 @@ public static class PreflightBuildEndpoints
                     "A complete NinjaScript source file of 500,000 characters or fewer is required."
             });
         }
+
+        // Chat downloads also use this endpoint and may omit version metadata.
+        var version = string.IsNullOrWhiteSpace(request.Version) ? null : request.Version.Trim();
+        if (version is not null &&
+            !Regex.IsMatch(version, @"\A[A-Za-z0-9][A-Za-z0-9._+\-]{0,49}\z"))
+            return Results.BadRequest(new { message = "Enter a version of up to 50 characters using letters, numbers, dots, hyphens, underscores or + (for example, 1.0.0)." });
+        if (request.ReleaseNotes?.Length > 4000)
+            return Results.BadRequest(new { message = "Release notes must be 4,000 characters or fewer." });
+        var releaseNotes = request.ReleaseNotes?.Trim();
 
         var indicator = request.Task.Contains(
             "indicator",
@@ -95,6 +104,8 @@ public static class PreflightBuildEndpoints
             downloadName = className;
 
         downloadName = ToReadableScriptName(downloadName);
+        var source = request.Code.Trim();
+        var sourcePath = $"{scriptFolder}/{className}.cs";
 
         using var output = new MemoryStream();
         using (var archive = new ZipArchive(
@@ -115,8 +126,29 @@ public static class PreflightBuildEndpoints
                 """);
             WriteArchiveEntry(
                 archive,
-                $"{scriptFolder}/{className}.cs",
-                request.Code.Trim());
+                sourcePath,
+                source);
+            WriteArchiveEntry(
+                archive,
+                "VERSION.txt",
+                $"""
+                NinjaTrader Xen - Add-On Version Note
+
+                Script: {className}
+                Type: {scriptType}
+                Source file: {sourcePath}
+                Version: {version ?? "v1"}
+                Exported (UTC): {DateTimeOffset.UtcNow:O}
+
+                Release notes:
+                {(string.IsNullOrEmpty(releaseNotes) ? "None provided." : releaseNotes)}
+
+                Keep this note with your ZIP and quote the script name and version when reporting a problem.
+                The version identifies the saved project snapshot or the version entered by the script author.
+
+                This is a source package; NinjaTrader compiles it on import.
+                The Version value in Info.xml is NinjaTrader import metadata, not the script version.
+                """);
         }
 
         return Results.File(

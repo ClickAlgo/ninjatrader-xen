@@ -33,6 +33,7 @@ function setup(respond = () => ({ success: true })) {
     const workspace = fs.readFileSync(path.join(__dirname, '../wwwroot/js/workspace.js'), 'utf8');
     const helpers = workspace.slice(workspace.indexOf('function isMissingAssemblyDiagnostic('), workspace.indexOf('function currentCheckingSource('));
     vm.runInNewContext(helpers + '\n' + source, context);
+    element('addonUtilityVersion').value = '1.0.0';
     return {
         element, calls, revoked,
         setCode(value) { element('addonUtilityCode').value = value; element('addonUtilityCode').handlers.input(); },
@@ -48,6 +49,8 @@ for (const type of ['Strategy', 'Indicator']) test(`${type} packages independent
     for (const call of app.calls) {
         assert.equal(call.payload.task, type === 'Strategy' ? 'existing-strategy' : 'existing-indicator');
         assert.equal(call.payload.code, script(type));
+        assert.equal(call.payload.version, '1.0.0');
+        assert.equal(call.payload.releaseNotes, '');
     }
     assert.equal(app.element('downloadAddonUtilityButton').hidden, false);
     assert.equal(app.element('downloadAddonUtilityButton').download, 'Example-Addon.zip');
@@ -177,6 +180,52 @@ for (const [base, folder, label] of [['ShareService', 'ShareServices', 'Share Se
         assert.equal(app.calls.length, 2);
     });
 }
+
+test('version and multiline release notes are sent and edits invalidate the ZIP', async () => {
+    const app = setup();
+    app.setCode(script('Strategy'));
+    app.element('addonUtilityVersion').value = ' 2.1.0-beta.1 ';
+    app.element('addonUtilityReleaseNotes').value = ' Fixed breakout.\nUpdated labels. ';
+    await app.submit();
+    assert.equal(app.calls[1].payload.version, '2.1.0-beta.1');
+    assert.equal(app.calls[1].payload.releaseNotes, 'Fixed breakout.\nUpdated labels.');
+    for (const id of ['addonUtilityVersion', 'addonUtilityReleaseNotes']) {
+        app.element(id).handlers.input();
+        assert.equal(app.element('downloadAddonUtilityButton').hidden, true);
+        await app.submit();
+    }
+});
+
+test('blank optional version defaults to v1 with optional release notes', async () => {
+    for (const version of ['', '   ']) {
+        const app = setup();
+        app.setCode(script('Indicator'));
+        app.element('addonUtilityVersion').value = version;
+        app.element('addonUtilityReleaseNotes').value = 'First release';
+        await app.submit();
+        assert.equal(app.calls.length, 2);
+        assert.equal(app.calls[1].payload.version, 'v1');
+        assert.equal(app.calls[1].payload.releaseNotes, 'First release');
+        assert.equal(app.element('downloadAddonUtilityButton').hidden, false);
+    }
+});
+
+test('invalid version or oversized notes prevents build requests', async () => {
+    for (const version of ['1.0\nInjected: value', 'v'.repeat(51)]) {
+        const app = setup();
+        app.setCode(script('Indicator'));
+        app.element('addonUtilityVersion').value = version;
+        await app.submit();
+        assert.equal(app.calls.length, 0);
+        assert.match(app.element('addonUtilityStatus').textContent, /Enter a version/);
+    }
+    const app = setup();
+    app.setCode(script('Indicator'));
+    app.element('addonUtilityReleaseNotes').value = 'x'.repeat(4001);
+    await app.submit();
+    assert.equal(app.calls.length, 0);
+    assert.match(app.element('addonUtilityStatus').textContent, /4,000/);
+});
 
 test('comments and strings mentioning Share Services do not block indicator packaging', async () => {
     const app = setup();

@@ -17,7 +17,7 @@
                 document.documentElement.dataset.theme = "light";
         })();
     </script>
-    <link rel="stylesheet" href="/css/site.css?v=1.0.102">
+    <link rel="stylesheet" href="/css/site.css?v=1.0.103">
 </head>
 <body class="workspace-body">
     <header class="workspace-header">
@@ -130,7 +130,7 @@
                     <span>Model Settings</span>
                 </button>
             </div>
-            <div class="workspace-build-version">Build v2.0.0</div>
+            <div class="workspace-build-version">Build v2.0.1</div>
         </aside>
 
         <section class="chat-panel">
@@ -151,6 +151,7 @@
                             GPT Sol 6.2
                         </option>
                         <option value="claude-opus-5-5">Claude Opus 5.5</option>
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
                         <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
                         <option value="gpt-6-luna" data-model-generation="latest"
                                 data-model-family="openai-luna">
@@ -159,14 +160,6 @@
                         <option value="gpt-6.1-sol" data-model-generation="established"
                                 data-model-family="openai-sol" hidden disabled>
                             GPT Sol 6.1
-                        </option>
-                        <option value="gpt-5.6-luna" data-model-generation="established"
-                                data-model-family="openai-luna" hidden disabled>
-                            GPT Luna 5.6
-                        </option>
-                        <option value="gpt-5.6-sol" data-model-family="openai-sol" data-project-only-model
-                                data-fallback-model="gpt-6.1-sol" hidden disabled>
-                            GPT Sol 5.6
                         </option>
                         <option value="claude-sonnet-4-6" data-project-only-model
                                 data-fallback-model="claude-opus-5-5" hidden disabled>
@@ -296,9 +289,21 @@
                 </label>
                 <label class="feedback-field">
                     <span>Or paste your complete NinjaScript source</span>
-                    <textarea id="addonUtilityCode" rows="8" spellcheck="false" required
+                    <textarea id="addonUtilityCode" rows="6" spellcheck="false" required
                               placeholder="Paste one complete strategy or indicator here"></textarea>
                 </label>
+                <label class="feedback-field">
+                    <span>Version (optional, defaults to v1)</span>
+                    <input id="addonUtilityVersion" type="text" maxlength="50"
+                           pattern="[A-Za-z0-9][A-Za-z0-9._+\-]{0,49}" placeholder="v1"
+                           title="Up to 50 characters: letters, numbers, dots, hyphens, underscores or +.">
+                </label>
+                <label class="feedback-field">
+                    <span>Release notes (optional)</span>
+                    <textarea id="addonUtilityReleaseNotes" rows="2" maxlength="4000"
+                              placeholder="What changed in this version?"></textarea>
+                </label>
+                <p class="addon-utility-help">Your version and release notes are included in VERSION.txt inside the ZIP.</p>
                 <p class="addon-utility-help">Share Services and other NinjaScript types cannot be packaged with this utility.</p>
                 <p class="addon-utility-help">One self-contained script. Maximum 500,000 characters. Code is checked automatically.</p>
                 <p id="addonUtilityDetected" class="feedback-status" role="status"></p>
@@ -386,7 +391,7 @@
             <form id="settingsForm" class="settings-form">
                 <fieldset class="settings-group">
                     <legend class="settings-accessible-label">AI model selector</legend>
-                    <p>Choose the GPT models shown in the Model dropdown. Claude options remain available with either choice.</p>
+                    <p>Choose the GPT Sol model shown in the Model dropdown. The other current models remain available with either choice.</p>
                     <label class="settings-choice">
                         <input type="radio" name="modelGeneration" value="latest" checked>
                         <span>
@@ -396,8 +401,8 @@
                     <label class="settings-choice">
                         <input type="radio" name="modelGeneration" value="established">
                         <span>
-                            <strong>GPT Sol 6.1 and GPT Luna 5.6</strong>
-                            <small>Restore these legacy GPT models.</small>
+                            <strong>GPT Sol 6.1</strong>
+                            <small>Restore this legacy GPT model.</small>
                         </span>
                     </label>
                 </fieldset>
@@ -684,8 +689,8 @@
     </dialog>
 
     <script src="/js/workspace-mode.js?v=1.0.0"></script>
-    <script src="/js/workspace.js?v=1.1.72"></script>
-    <script src="/js/addon-utility.js?v=1.0.7"></script>
+    <script src="/js/workspace.js?v=1.1.76"></script>
+    <script src="/js/addon-utility.js?v=1.0.9"></script>
 
     <!-- Elfsight AI Chatbot | cTrader Xen -->
     <style>

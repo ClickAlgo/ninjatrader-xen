@@ -58,6 +58,7 @@ const strategyConversionRiskHiddenKey = "nx_strategy_conversion_risk_hidden";
 const modelGenerationStorageKey = "nx_model_generation";
 const defaultModel = "gpt-6.2-sol";
 const legacyModelReplacements = new Map([
+    ["gpt-5.6-luna", "gpt-6-luna"],
     ["gpt-6-sol", "gpt-6.1-sol"],
     ["gpt-5.3-codex", "gpt-6.1-sol"],
     ["claude-opus-5", "claude-opus-5-5"]
@@ -1444,7 +1445,8 @@ async function downloadNinjaTraderAddon(code, button) {
     status.textContent = "Creating NinjaTrader Add-On...";
 
     try {
-        const response = await fetch("/api/preflight/addon", {
+        const exportUrl = projectAddonExportUrl(currentProjectId, currentProjectPersisted, isPrivateWorkspace());
+        const response = await fetch(exportUrl, {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${token}`,
@@ -1492,6 +1494,12 @@ async function downloadNinjaTraderAddon(code, button) {
         button.disabled = false;
         button.textContent = originalLabel;
     }
+}
+
+function projectAddonExportUrl(projectId, persisted, privateWorkspace) {
+    return projectId && persisted && !privateWorkspace
+        ? `/api/projects/${encodeURIComponent(projectId)}/addon`
+        : "/api/preflight/addon";
 }
 
 function confirmStrategyConversionDownload() {
@@ -4271,8 +4279,11 @@ function loadBuildPlanPrompt(index) {
     updateBuildPlan(plan);
     promptInput.value = step.prompt;
     updateClearInputButton();
-    promptInput.focus();
-    promptInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    // The desktop composer is already visible. Centering it can scroll the
+    // entire workspace, hiding its toolbar and leaving a gap below the composer.
+    promptInput.focus({ preventScroll: true });
+    if (window.matchMedia("(max-width: 800px)").matches)
+        promptInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function markBuildPlanPromptSent(prompt) {
@@ -5743,7 +5754,8 @@ function setModelGeneration(generation, persist, mapSelection = true) {
     const selectedModel = modelSelect.value;
 
     modelSelect.querySelectorAll("[data-model-generation]").forEach(option => {
-        option.hidden = option.dataset.modelGeneration !== normalized;
+        option.hidden = option.dataset.modelGeneration !== normalized &&
+            option.value !== "gpt-6-luna";
         option.disabled = option.hidden;
     });
 

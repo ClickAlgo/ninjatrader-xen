@@ -46,7 +46,7 @@ public sealed class RequestRouterService(
             var text = new StringBuilder();
             await foreach (var item in aiClient.StreamAsync(model, _classifierPrompt, [],
                 routerPrompt, null, Math.Clamp(configuration.GetValue(
-                    "RequestRouter:MaxOutputTokens", 220), 120, 500), timeout.Token))
+                    "RequestRouter:MaxOutputTokens", 220), 120, 500), timeout.Token, disableReasoning: true))
                 if (!string.IsNullOrEmpty(item.Delta)) text.Append(item.Delta);
 
             var parsed = Parse(text.ToString());
