@@ -35,6 +35,8 @@ public sealed class StreamingCompletionTests
 
     [Theory]
     [InlineData("claude-opus-5-5")]
+    [InlineData("claude-opus-5-6")]
+    [InlineData("claude-sonnet-5-6")]
     [InlineData("claude-sonnet-5-5")]
     public async Task Claude_CurrentModelsUseAdaptiveThinkingAtLowEffort(string model)
     {
@@ -544,6 +546,8 @@ public sealed class StreamingCompletionTests
     [InlineData("gpt-6-luna")]
     [InlineData("gpt-6.1-sol")]
     [InlineData("claude-opus-5-5")]
+    [InlineData("claude-opus-5-6")]
+    [InlineData("claude-sonnet-5-6")]
     [InlineData("claude-sonnet-5-5")]
     [InlineData("claude-sonnet-4-6")]
     [InlineData("deepseek-v4-pro")]

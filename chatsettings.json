@@ -12,6 +12,14 @@
         "CachedInputPer1M": 0.10,
         "OutputPer1M": 10.00
       },
+      "claude-sonnet-5-6": {
+        "InputPer1M": 2.00,
+        "OutputPer1M": 10.00
+      },
+      "claude-opus-5-6": {
+        "InputPer1M": 4.00,
+        "OutputPer1M": 20.00
+      },
       "claude-sonnet-5-5": {
         "InputPer1M": 2.00,
         "OutputPer1M": 10.00

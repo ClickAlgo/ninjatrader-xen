@@ -64,31 +64,43 @@ function modelSettings(saved = {}) {
     return { c, storage, visible: () => options.filter(o => !o.hidden && !o.disabled).map(o => o.value) };
 }
 
-test('generation defaults, visibility, family switching and reload stay synchronized', () => {
+const currentModels = ['gpt-6.2-sol', 'claude-opus-5-6', 'gemini-4-hydrogen', 'claude-sonnet-5-6', 'gpt-6-luna'];
+const previousModels = ['claude-opus-5-5', 'claude-sonnet-5-5'];
+test('current models remain visible when Previous models is enabled, and preference survives reload', () => {
     for (const preference of [undefined, 'bad', 'established']) {
         const w = modelSettings(preference ? { nx_model_generation: preference } : {});
-        assert.deepEqual(w.visible(), preference === 'established'
-            ? ['claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna', 'gpt-6.1-sol']
-            : ['gpt-6.2-sol', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna']);
+        assert.deepEqual(w.visible(), preference === 'established' ? [...currentModels, ...previousModels] : currentModels);
         w.c.modelSelect.value = 'gpt-6-luna';
-        w.c.setModelGeneration('latest', true);
+        w.c.setModelGeneration('established', true);
+        assert.deepEqual(w.visible(), [...currentModels, ...previousModels]);
         assert.equal(w.c.modelSelect.value, 'gpt-6-luna');
-        assert.deepEqual(w.visible(), ['gpt-6.2-sol', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-6-luna']);
         w.storage.set('nx_selected_model', w.c.modelSelect.value);
-        assert.equal(modelSettings(Object.fromEntries(w.storage)).c.modelSelect.value, 'gpt-6-luna');
-        w.c.setModelGeneration('established', true);
-        assert.equal(w.c.modelSelect.value, 'gpt-6-luna');
-        w.c.modelSelect.value = 'gpt-6.1-sol';
+        assert.deepEqual(modelSettings(Object.fromEntries(w.storage)).visible(), [...currentModels, ...previousModels]);
         w.c.setModelGeneration('latest', true);
-        assert.equal(w.c.modelSelect.value, 'gpt-6.2-sol');
-        w.c.modelSelect.value = 'claude-opus-5-5';
-        w.c.setModelGeneration('established', true);
-        assert.equal(w.c.modelSelect.value, 'claude-opus-5-5');
+        assert.deepEqual(w.visible(), currentModels);
     }
+});
+test('returning to latest upgrades each previous Claude model within its family', () => {
+    for (const [oldModel, newModel] of [[previousModels[0], currentModels[1]], [previousModels[1], currentModels[3]]]) {
+        const w = modelSettings({ nx_selected_model: oldModel, nx_model_generation: 'established' });
+        assert.equal(w.c.modelSelect.value, oldModel);
+        w.c.setModelGeneration('latest', true);
+        assert.equal(w.c.modelSelect.value, newModel);
+        assert.deepEqual(w.visible(), currentModels);
+    }
+});
+test('homepage contains only current models and previous labels have no suffix', () => {
+    const home = fs.readFileSync(path.join(__dirname, '../wwwroot/index.html'), 'utf8');
+    assert.doesNotMatch(home, /Claude (Opus|Sonnet) 5\.5|GPT Sol 6\.1/);
+    assert.match(home, /Claude Opus 5\.6/);
+    assert.match(home, /Claude Sonnet 5\.6/);
+    const html = fs.readFileSync(path.join(__dirname, '../wwwroot/workspace.html'), 'utf8');
+    assert.match(html, />Claude Opus 5\.5<\/option>/);
+    assert.match(html, />Claude Sonnet 5\.5<\/option>/);
 });
 
 test('saved selections survive reload and retired aliases resolve directly to Sol 6.1', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
+    for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'claude-sonnet-4-6']) {
         const w = modelSettings({ nx_selected_model: model, nx_model_generation: 'latest' });
         const expected = model === 'gpt-5.6-sol' ? 'gpt-6.2-sol'
             : model === 'gpt-5.6-luna' ? 'gpt-6-luna' : model;
@@ -108,12 +120,12 @@ test('new and existing customers without a Settings choice default to latest GPT
         const w = modelSettings(model ? { nx_selected_model: model } : {});
         assert.equal(w.c.modelSelect.value, model === 'gpt-5.6-luna' ? 'gpt-6-luna' : 'gpt-6.2-sol');
         assert.equal(w.c.preferredModelGeneration(), 'latest');
-        assert.ok(w.visible().includes('claude-sonnet-5-5'));
+        assert.ok(w.visible().includes('claude-sonnet-5-6'));
     }
 });
 
 test('compiler repair never changes selected model, including when an obsolete override is passed', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
+    for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
         let submitted = false;
         const c = { clearPreflightDiagnostics() {}, refreshPreflightControls() {}, renderExistingCodeAttachments() {}, isSourceAttachmentTask: () => false, currentCheckingSource: () => 'uploaded source', generating: false, modelSelect: { value: model }, promptInput: {}, status: {},
             preflightRepairPromptPrefix: 'Repair', formatPreflightErrors: () => 'CS1000', updateClearInputButton() {},
@@ -126,7 +138,7 @@ test('compiler repair never changes selected model, including when an obsolete o
 });
 
 test('reopening projects synchronizes generation without rewriting the saved project model', () => {
-    for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'gpt-5.3-codex', 'gpt-6-sol']) {
+    for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5', 'gpt-5.6-sol', 'gpt-5.3-codex', 'gpt-6-sol']) {
         const w = modelSettings({ nx_model_generation: 'latest' });
         w.c.project = { model };
         w.c.rememberSelectedModel = () => w.storage.set('nx_selected_model', w.c.modelSelect.value);
@@ -142,7 +154,7 @@ test('reopening projects synchronizes generation without rewriting the saved pro
     }
 });
 
-for (const model of ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
+for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-5.6-luna', 'gpt-6-luna', 'claude-opus-5-5', 'gemini-4-hydrogen', 'claude-sonnet-5-5']) {
     test('repair chat and newly saved project use selected model: ' + model, async () => {
         const w = workspace({ repair: true, model });
         await w.submit();

@@ -5474,12 +5474,12 @@ function applyProjectToWorkspace(project) {
 
     const projectModel = replaceLegacyModel(project.model);
     resetProjectOnlyModels();
-    makeProjectModelAvailable(projectModel);
     const projectGeneration = modelGenerationForModel(projectModel);
     if (projectGeneration)
         setModelGeneration(projectGeneration, false, false);
     else
         applyPreferredModelGeneration();
+    makeProjectModelAvailable(projectModel);
     modelSelect.value =
         [...modelSelect.options].some(option => option.value === projectModel)
             ? projectModel
@@ -5680,8 +5680,8 @@ function restoreSelectedModel() {
         restoredModel = modelForGeneration(restoredModel, "latest");
     makeProjectModelAvailable(restoredModel);
     const savedGeneration = modelGenerationForModel(restoredModel);
-    if (savedGeneration)
-        setModelGeneration(savedGeneration, false, false);
+    if (savedGeneration === "established")
+        setModelGeneration(savedGeneration, true, false);
     if (restoredModel &&
         [...modelSelect.options].some(option =>
             option.value === restoredModel && !option.disabled)) {
@@ -5727,6 +5727,7 @@ function makeProjectModelAvailable(model) {
 }
 
 function modelForGeneration(model, generation) {
+    if (generation === "established") return model;
     const selectedOption = [...modelSelect.options]
         .find(candidate => candidate.value === model);
     const family = selectedOption?.dataset.modelFamily;
@@ -5754,8 +5755,7 @@ function setModelGeneration(generation, persist, mapSelection = true) {
     const selectedModel = modelSelect.value;
 
     modelSelect.querySelectorAll("[data-model-generation]").forEach(option => {
-        option.hidden = option.dataset.modelGeneration !== normalized &&
-            option.value !== "gpt-6-luna";
+        option.hidden = option.dataset.modelGeneration === "established" && normalized !== "established";
         option.disabled = option.hidden;
     });
 
@@ -5774,8 +5774,8 @@ function setModelGeneration(generation, persist, mapSelection = true) {
 }
 
 function openSettings() {
-    const visibleGeneration = modelGenerationForModel(modelSelect.value) ||
-        preferredModelGeneration();
+    const visibleGeneration = modelGenerationForModel(modelSelect.value) === "established"
+        ? "established" : preferredModelGeneration();
     settingsForm.elements.modelGeneration.value = visibleGeneration;
     document.getElementById("settingsProjectNote").hidden = !currentProjectId;
     settingsModal.hidden = false;

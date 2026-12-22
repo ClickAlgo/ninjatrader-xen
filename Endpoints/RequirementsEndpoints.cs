@@ -25,6 +25,8 @@ public static class RequirementsEndpoints
         {
             "gpt-6.2-sol",
             "gemini-4-hydrogen",
+            "claude-sonnet-5-6",
+            "claude-opus-5-6",
             "claude-sonnet-5-5",
             "gpt-6.1-sol",
             "gpt-5.6-sol",

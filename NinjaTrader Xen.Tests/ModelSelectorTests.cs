@@ -7,11 +7,11 @@ namespace NinjaTrader_Xen.Tests;
 public sealed class ModelSelectorTests
 {
     [Fact]
-    public void Homepage_ListsCurrentModelsInOrderThenLegacy()
+    public void Homepage_ListsOnlyCurrentModelsInOrder()
     {
         var html = File.ReadAllText(Path.Combine(GetProjectRoot(), "wwwroot", "index.html"));
         var previous = -1;
-        foreach (var label in new[] { "GPT Sol 6.2", "Claude Opus 5.5", "Gemini 4 Hydrogen", "Claude Sonnet 5.5", "GPT Luna 6", "GPT Sol 6.1 — Legacy" })
+        foreach (var label in new[] { "GPT Sol 6.2", "Claude Opus 5.6", "Gemini 4 Hydrogen", "Claude Sonnet 5.6", "GPT Luna 6" })
         {
             var position = html.IndexOf("<h3>" + label + "</h3>", StringComparison.Ordinal);
             Assert.True(position > previous);
@@ -42,11 +42,11 @@ public sealed class ModelSelectorTests
         Assert.Contains("data-model-family=\"openai-luna\">\n                            GPT Luna 6", html);
         Assert.Contains("<legend class=\"settings-accessible-label\">AI model selector</legend>", html);
         Assert.Contains("Latest models", html);
-        Assert.Contains("<strong>GPT Sol 6.1</strong>", html);
+        Assert.Contains("<strong>Previous models</strong>", html);
         Assert.DoesNotContain("value=\"gpt-6-sol\"", html);
         Assert.DoesNotContain("value=\"gpt-5.6-sol\"", html);
         Assert.DoesNotContain("value=\"gpt-5.6-luna\"", html);
-        Assert.Contains("Choose the GPT Sol model shown in the Model dropdown. The other current models remain available with either choice.", html);
+        Assert.Contains("Current models include Claude Opus 5.6 and Claude Sonnet 5.6.", html);
         Assert.Contains("Update model selector", html);
         Assert.Contains("const modelGenerationStorageKey = \"nx_model_generation\";", script);
         Assert.Contains(
@@ -91,7 +91,7 @@ public sealed class ModelSelectorTests
         var settings = File.ReadAllText(Path.Combine(root, "chatsettings.json"));
         var script = File.ReadAllText(Path.Combine(root, "wwwroot", "js", "workspace.js"));
 
-        Assert.Contains("value=\"claude-opus-5-5\">Claude Opus 5.5", html);
+        Assert.Contains("data-model-family=\"claude-opus\">Claude Opus 5.6", html);
         Assert.DoesNotContain("value=\"claude-opus-5\"", html);
         Assert.Contains("\"claude-opus-5-5\"", settings);
         Assert.DoesNotContain("\"claude-opus-5\":", settings);
@@ -113,11 +113,11 @@ public sealed class ModelSelectorTests
         var html = File.ReadAllText(Path.Combine(root, "wwwroot", "workspace.html")).Replace("\r\n", "\n");
 
         var solIndex = html.IndexOf("value=\"gpt-6.2-sol\"", StringComparison.Ordinal);
-        var opusIndex = html.IndexOf("value=\"claude-opus-5-5\"", StringComparison.Ordinal);
+        var opusIndex = html.IndexOf("value=\"claude-opus-5-6\"", StringComparison.Ordinal);
 
         Assert.True(solIndex >= 0 && solIndex < opusIndex);
         var geminiIndex = html.IndexOf("value=\"gemini-4-hydrogen\"", StringComparison.Ordinal);
-        var sonnetIndex = html.IndexOf("value=\"claude-sonnet-5-5\"", StringComparison.Ordinal);
+        var sonnetIndex = html.IndexOf("value=\"claude-sonnet-5-6\"", StringComparison.Ordinal);
         var currentLunaIndex = html.IndexOf("value=\"gpt-6-luna\"", StringComparison.Ordinal);
         Assert.True(opusIndex < geminiIndex && geminiIndex < sonnetIndex && sonnetIndex < currentLunaIndex);
         Assert.DoesNotContain("value=\"gpt-5.3-codex\"", html);
@@ -196,7 +196,7 @@ public sealed class ModelSelectorTests
         Assert.Equal(0.10m, models.GetProperty("gpt-6-luna").GetProperty("InputPer1M").GetDecimal());
         Assert.Equal(0.50m, models.GetProperty("gpt-6-luna").GetProperty("OutputPer1M").GetDecimal());
 
-        foreach (var model in new[] { "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "claude-sonnet-5-5" })
+        foreach (var model in new[] { "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6-luna", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5-6" })
         {
             Assert.Contains($"\"{model}\"", chatEndpoint);
             Assert.Contains($"\"{model}\"", requirementsEndpoint);
@@ -207,6 +207,8 @@ public sealed class ModelSelectorTests
     [InlineData("gpt-6-sol", 0.045)]
     [InlineData("gpt-6.1-sol", 0.045)]
     [InlineData("gpt-6.2-sol", 0.045)]
+    [InlineData("claude-sonnet-5-6", 0.045)]
+    [InlineData("claude-opus-5-6", 0.09)]
     [InlineData("claude-sonnet-5-5", 0.045)]
     [InlineData("gpt-5.6-luna", 0.00525)]
     [InlineData("gpt-6-luna", 0.00225)]
@@ -239,10 +241,10 @@ public sealed class ModelSelectorTests
         Assert.Equal(2m, models.GetProperty("claude-sonnet-5-5").GetProperty("InputPer1M").GetDecimal());
         Assert.Equal(10m, models.GetProperty("claude-sonnet-5-5").GetProperty("OutputPer1M").GetDecimal());
         var html = File.ReadAllText(Path.Combine(GetProjectRoot(), "wwwroot", "workspace.html"));
-        Assert.Contains("<option value=\"claude-sonnet-5-5\">Claude Sonnet 5.5</option>", html);
+        Assert.Contains("data-model-family=\"claude-sonnet\">Claude Sonnet 5.6</option>", html);
         Assert.DoesNotContain("value=\"gpt-6-sol\"", html);
         Assert.DoesNotContain("Upgrade to", html);
-        Assert.Contains("Restore this legacy GPT model.", html);
+        Assert.Contains("Include Claude Opus 5.5 and Claude Sonnet 5.5 alongside the latest models.", html);
     }
 
     [Theory]
